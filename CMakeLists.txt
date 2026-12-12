@@ -696,12 +696,16 @@ install(TARGETS _cgns DESTINATION ${NODER_PACKAGE_DIR})
 install(FILES README.md LICENSE DESTINATION ${NODER_PACKAGE_DIR})
 install(DIRECTORY src/python/noder/ DESTINATION ${NODER_PACKAGE_DIR} FILES_MATCHING PATTERN "*.py*")
 
-# Generate stubs from the modules in this exact install tree, and refresh the
-# checked-in package stub so IDEs opened on the source tree see the same exports.
-# This runs for local CMake installs and scikit-build-core wheel installs.
+# Generate stubs from the modules in this exact install tree. Direct CMake
+# installs also refresh the source stub used by IDEs in the checkout.
 file(TO_CMAKE_PATH "${Python3_EXECUTABLE}" NODER_STUBGEN_PYTHON)
 file(TO_CMAKE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/scripts/gen_stubs.py" NODER_STUBGEN_SCRIPT)
 file(TO_CMAKE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/scripts/stubgen_config.json" NODER_STUBGEN_CONFIG)
+set(NODER_STUBGEN_SOURCE_ARG "--no-update-source")
+if(NOT SKBUILD)
+    set(NODER_STUBGEN_SOURCE_ARG
+        "--source-package-dir \"${CMAKE_CURRENT_SOURCE_DIR}/src/python/${SKBUILD_PROJECT_NAME}\"")
+endif()
 set(NODER_STUBGEN_INSTALL_CODE
     "set(_noder_stubgen_prefix \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}\")
 execute_process(
@@ -709,7 +713,7 @@ execute_process(
         --config \"${NODER_STUBGEN_CONFIG}\"
         --import-root \"\${_noder_stubgen_prefix}\"
         --output-dir \"\${_noder_stubgen_prefix}/${NODER_PACKAGE_DIR}\"
-        --source-package-dir \"${CMAKE_CURRENT_SOURCE_DIR}/src/python/${SKBUILD_PROJECT_NAME}\"
+        ${NODER_STUBGEN_SOURCE_ARG}
     RESULT_VARIABLE _noder_stubgen_result
 )
 if(NOT _noder_stubgen_result EQUAL 0)
@@ -795,5 +799,8 @@ if(ENABLE_TESTS)
     endif()
 
     install(TARGETS tests DESTINATION ${NODER_PACKAGE_DIR})
-    install(DIRECTORY tests DESTINATION ${NODER_PACKAGE_DIR})
+    install(DIRECTORY tests DESTINATION ${NODER_PACKAGE_DIR}
+        PATTERN "__pycache__" EXCLUDE
+        PATTERN ".pytest_cache" EXCLUDE
+    )
 endif()

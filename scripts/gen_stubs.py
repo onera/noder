@@ -156,13 +156,19 @@ def parse_args() -> argparse.Namespace:
         type=Path,
         help="Package directory to receive generated stubs (defaults to dist/dev/<package>)",
     )
-    parser.add_argument(
+    source_options = parser.add_mutually_exclusive_group()
+    source_options.add_argument(
         "--source-package-dir",
         type=Path,
         help=(
             "Also refresh the source package's __init__.pyi so IDEs using the "
             "checkout see current package exports"
         ),
+    )
+    source_options.add_argument(
+        "--no-update-source",
+        action="store_true",
+        help="Generate stubs only in the output package.",
     )
     return parser.parse_args()
 
@@ -172,7 +178,9 @@ def main() -> None:
     config = load_config(args.config.resolve())
     import_roots = args.import_root or [ROOT / "dist" / "dev"]
     target_dir = args.output_dir or ROOT / "dist" / "dev" / config["package"]
-    source_package_dir = args.source_package_dir or ROOT / "src" / "python" / config["package"]
+    source_package_dir = None
+    if not args.no_update_source:
+        source_package_dir = args.source_package_dir or ROOT / "src" / "python" / config["package"]
     written_paths = generate_stubs(
         config, import_roots, target_dir, source_package_dir=source_package_dir
     )
