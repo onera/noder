@@ -27,6 +27,7 @@ bool
     ``True`` when the payload stores string-compatible data.
 
 )doc")
+    .def("has_string", &Data::hasString)
     .def("isNone", &Data::isNone, R"doc(
 Check whether this payload is empty (None-like).
 
@@ -36,6 +37,7 @@ bool
     ``True`` when payload is considered empty.
 
 )doc")
+    .def("is_none", &Data::isNone)
     .def("isScalar", &Data::isScalar, R"doc(
 Check whether this payload is a scalar numeric value.
 
@@ -45,6 +47,7 @@ bool
     ``True`` when payload corresponds to a scalar.
 
 )doc")
+    .def("is_scalar", &Data::isScalar)
     .def("dimensions", &Data::dimensions)
     .def("size", &Data::size)
     .def("shape", &Data::shape)
@@ -65,6 +68,13 @@ Returns
 numpy.ndarray
     View/copy of the payload exposed through NumPy.
 )doc")
+    .def("get_py_array", [](const Data& self) -> py::array {
+        const auto* array = dynamic_cast<const Array*>(&self);
+        if (!array) {
+            throw py::type_error("get_py_array is only available for Array-backed data");
+        }
+        return arraybridge::toPyArray(*array);
+    })
     .def("extractString", &Data::extractString, R"doc(
 Extract the payload as a Python string.
 
@@ -73,5 +83,6 @@ Returns
 str
     UTF-8 string representation of the payload.
 
-)doc");
+)doc")
+    .def("extract_string", &Data::extractString);
 }

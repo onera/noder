@@ -45,6 +45,23 @@ def test_sharingData():
 
     assert secondItem != pyarray[1]
 
+
+def test_snake_case_methods_match_legacy_names():
+    array = Array(np.array([1.0, 2.0, 3.0]))
+
+    assert array.get_item_at_index(1) == array.getItemAtIndex(1)
+    np.testing.assert_array_equal(array.get_py_array(), array.getPyArray())
+    assert array.is_none() == array.isNone()
+    assert array.is_scalar() == array.isScalar()
+    assert array.is_contiguous() == array.isContiguous()
+    assert array.is_contiguous_in_style_c() == array.isContiguousInStyleC()
+    assert array.is_contiguous_in_style_fortran() == array.isContiguousInStyleFortran()
+    assert array.is_writable() == array.isWritable()
+    assert array.has_string() == array.hasString()
+    assert array.get_print_string(40) == array.getPrintString(40)
+    assert array.extract_string() == array.extractString()
+    assert array.get_flat_index((1,)) == array.getFlatIndex((1,))
+
 def test_arrayWithStringHasStringTrue():
     array = Array("test string")
     assert array.hasString()

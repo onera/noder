@@ -36,25 +36,25 @@ class Array(arrayInCpp):
         """
         Returns True if the array is None, False otherwise.
         """
-        return super().isNone()
+        return super().is_none()
 
     def has_string(self):
         """
         Returns True if the array has a string, False otherwise.
         """
-        return super().hasString()
+        return super().has_string()
 
     def is_scalar(self):
         """
         Returns True if the array is a scalar, False otherwise.
         """
-        return super().isScalar()
+        return super().is_scalar()
 
     def is_contiguous(self):
         """
         Returns True if the array is contiguous in memory, False otherwise.
         """
-        return super().isContiguous()
+        return super().is_contiguous()
 
     def is_contiguous_in_style_c(self):
         """
@@ -62,7 +62,7 @@ class Array(arrayInCpp):
         False otherwise. C-style (a.k.a C-order or row-major) states that the
         last dimension of a multi-dimensional array is contiguous.
         """
-        return super().isContiguousInStyleC()
+        return super().is_contiguous_in_style_c()
 
     def is_contiguous_in_style_fortran(self):
         """
@@ -70,7 +70,7 @@ class Array(arrayInCpp):
         False otherwise. Fortran-style (a.k.a F-order or column-major) states
         that the last dimension of a multi-dimensional array is contiguous.
         """
-        return super().isContiguousInStyleFortran()
+        return super().is_contiguous_in_style_fortran()
 
     
     def extract_string(self):
@@ -78,7 +78,7 @@ class Array(arrayInCpp):
         Returns the string contained in the array. 
         Supports unicode strings (including emojis 🥳).
         """
-        return super().extractString()
+        return super().extract_string()
 
 
     def get_flat_index(self, indices):
@@ -103,4 +103,4 @@ class Array(arrayInCpp):
             flat_index : int
 
         """
-        return super().getFlatIndex(indices)
+        return super().get_flat_index(indices)

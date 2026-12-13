@@ -91,17 +91,19 @@ def test_array_strides():
 
 
 @pytest.mark.doc_example(target='noder.core.Array.getItemAtIndex')
+@pytest.mark.doc_example(target='noder.core.Array.get_item_at_index')
 def test_array_get_item_at_index():
     # docs:start array_get_item_at_index
     from noder.core import Array
     import numpy as np
 
     array = Array(np.array([5, 6, 7], dtype=np.int32))
-    assert array.getItemAtIndex(2) == 7
+    assert array.get_item_at_index(2) == 7
     # docs:end array_get_item_at_index
 
 
 @pytest.mark.doc_example(target='noder.core.Array.getPyArray')
+@pytest.mark.doc_example(target='noder.core.Array.get_py_array')
 def test_array_get_py_array():
     # docs:start array_get_py_array
     from noder.core import Array
@@ -109,91 +111,99 @@ def test_array_get_py_array():
 
     vector = np.array([1.0, 2.0, 3.0], dtype=np.float64)
     array = Array(vector)
-    assert np.array_equal(array.getPyArray(), vector)
+    assert np.array_equal(array.get_py_array(), vector)
     # docs:end array_get_py_array
 
 
 @pytest.mark.doc_example(target='noder.core.Array.isNone')
+@pytest.mark.doc_example(target='noder.core.Array.is_none')
 def test_array_is_none():
     # docs:start array_is_none
     from noder.core import Array
 
     array = Array()
-    assert array.isNone()
+    assert array.is_none()
     # docs:end array_is_none
 
 
 @pytest.mark.doc_example(target='noder.core.Array.isScalar')
+@pytest.mark.doc_example(target='noder.core.Array.is_scalar')
 def test_array_is_scalar():
     # docs:start array_is_scalar
     from noder.core import Array
 
     scalar = Array(3.14)
-    assert scalar.isScalar()
+    assert scalar.is_scalar()
     # docs:end array_is_scalar
 
 
 @pytest.mark.doc_example(target='noder.core.Array.isContiguous')
+@pytest.mark.doc_example(target='noder.core.Array.is_contiguous')
 def test_array_is_contiguous():
     # docs:start array_is_contiguous
     from noder.core import factory
 
     array = factory.zeros_int32([2, 3], "C")
-    assert array.isContiguous()
-    assert array.isContiguousInStyleC()
+    assert array.is_contiguous()
+    assert array.is_contiguous_in_style_c()
     # docs:end array_is_contiguous
 
 
 @pytest.mark.doc_example(target='noder.core.Array.isContiguousInStyleFortran')
+@pytest.mark.doc_example(target='noder.core.Array.is_contiguous_in_style_fortran')
 def test_array_is_contiguous_fortran():
     # docs:start array_is_contiguous_fortran
     from noder.core import factory
 
     array = factory.zeros_int32([2, 3], "F")
-    assert array.isContiguous()
-    assert array.isContiguousInStyleFortran()
+    assert array.is_contiguous()
+    assert array.is_contiguous_in_style_fortran()
     # docs:end array_is_contiguous_fortran
 
 
 @pytest.mark.doc_example(target='noder.core.Array.hasString')
+@pytest.mark.doc_example(target='noder.core.Array.has_string')
 def test_array_has_string():
     # docs:start array_has_string
     from noder.core import Array
 
     array = Array("hello")
-    assert array.hasString()
+    assert array.has_string()
     # docs:end array_has_string
 
 
 @pytest.mark.doc_example(target='noder.core.Array.extractString')
+@pytest.mark.doc_example(target='noder.core.Array.extract_string')
 def test_array_extract_string():
     # docs:start array_extract_string
     from noder.core import Array
 
     array = Array("hello")
-    assert array.extractString() == "hello"
+    assert array.extract_string() == "hello"
     # docs:end array_extract_string
 
 
 @pytest.mark.doc_example(target='noder.core.Array.getFlatIndex')
+@pytest.mark.doc_example(target='noder.core.Array.get_flat_index')
 def test_array_get_flat_index():
     # docs:start array_get_flat_index
     from noder.core import Array
     import numpy as np
 
     array = Array(np.array([[1, 2, 3], [4, 5, 6]], dtype=np.int32))
-    assert array.getFlatIndex([1, 2]) == 5
+    assert array.get_flat_index([1, 2]) == 5
     # docs:end array_get_flat_index
 
 
 @pytest.mark.doc_example(target='noder.core.Array.getPrintString')
+@pytest.mark.doc_example(target='noder.core.Array.get_print_string')
 def test_array_get_print_string():
     # docs:start array_get_print_string
     from noder.core import Array
     import numpy as np
 
     array = Array(np.array([1, 2, 3], dtype=np.int32))
-    text = array.getPrintString(40)
+    text = array.get_print_string(40)
     assert isinstance(text, str)
     # docs:end array_get_print_string
 
