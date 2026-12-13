@@ -33,7 +33,12 @@ endif()
 
 project(${SKBUILD_PROJECT_NAME} LANGUAGES C CXX)
 
-set(CMAKE_BUILD_TYPE Release)
+# Use Release by default for single-configuration generators while preserving
+# build types selected by the caller and configuration selection by IDE generators.
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE Release CACHE STRING "Choose the type of build" FORCE)
+    set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS Debug Release RelWithDebInfo MinSizeRel)
+endif()
 
 # Keep warnings compiler-specific. IntelLLVM accepts a useful subset of the
 # GNU/Clang diagnostics, while GCC-only diagnostics such as -fanalyzer and
@@ -119,8 +124,6 @@ find_program(CCACHE_PROGRAM ccache)
 if(CCACHE_PROGRAM)
     set(CMAKE_CXX_COMPILER_LAUNCHER ${CCACHE_PROGRAM})
 endif()
-
-set(CMAKE_BUILD_PARALLEL_LEVEL 8)
 
 add_definitions(-D_GLIBCXX_USE_CXX11_ABI=1)
 
