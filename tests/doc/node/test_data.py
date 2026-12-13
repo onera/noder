@@ -10,10 +10,9 @@ pytestmark = pytest.mark.doc
 @pytest.mark.doc_example(target='noder.core.Data.hasString')
 def test_data_has_string():
     # docs:start data_has_string
-    from noder.core import Node
+    from noder import new_node
 
-    node = Node("message")
-    node.set_data("hello")
+    node = new_node("message", "DataArray_t", "hello")
     assert node.data().hasString()
     # docs:end data_has_string
 
@@ -31,10 +30,9 @@ def test_data_is_none():
 @pytest.mark.doc_example(target='noder.core.Data.isScalar')
 def test_data_is_scalar():
     # docs:start data_is_scalar
-    from noder.core import Node
+    from noder import new_node
 
-    node = Node("value")
-    node.set_data(12)
+    node = new_node("value", "DataArray_t", 12)
     assert node.data().isScalar()
     # docs:end data_is_scalar
 
@@ -42,9 +40,8 @@ def test_data_is_scalar():
 @pytest.mark.doc_example(target='noder.core.Data.extractString')
 def test_data_extract_string():
     # docs:start data_extract_string
-    from noder.core import Node
+    from noder import new_node
 
-    node = Node("message")
-    node.set_data("hello")
+    node = new_node("message", "DataArray_t", "hello")
     assert node.data().extractString() == "hello"
     # docs:end data_extract_string

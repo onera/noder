@@ -87,8 +87,10 @@ conditions for `name`, `type` and string `data`.
 ```
 
 `by_*` methods return the first match and `all_by_*` methods return all
-matches. Glob patterns support `*` and `?`; predicate expressions support
-selectors such as `n:` for name and `t:` for node type.
+matches. Glob patterns support `*` and `?`. See the
+:ref:`predicate expression reference <predicate-expression-syntax>` for the
+complete selector syntax, traversal rules, comparisons, grouping, and quoting
+rules.
 
 ## Save and read a YAML tree
 

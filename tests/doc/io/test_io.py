@@ -18,6 +18,13 @@ ENABLE_HDF5_IO = hasattr(io, "write_numpy")
 @pytest.mark.skipif(not ENABLE_HDF5_IO, reason="HDF5 support not enabled in the build.")
 def test_read_cgns_file():
     # docs:start read_cgns_file
+    from pathlib import Path
+    from tempfile import TemporaryDirectory
+
+    import numpy as np
+    import noder
+    import noder.core.io as io
+
     x, y = np.meshgrid(np.arange(3.0), np.arange(2.0), indexing="ij")
     zone = noder.new_zone_from_arrays("Wing", ["x", "y"], [x, y])
     tree = noder.new_tree(AeroBase=[zone])
@@ -42,6 +49,12 @@ def test_read_cgns_file():
 @pytest.mark.skipif(not ENABLE_HDF5_IO, reason="HDF5 support not enabled in the build.")
 def test_numpy_hdf5_round_trip():
     # docs:start numpy_hdf5_round_trip
+    from pathlib import Path
+    from tempfile import TemporaryDirectory
+
+    import numpy as np
+    import noder.core.io as io
+
     values = np.arange(6, dtype=np.float64).reshape(2, 3)
     with TemporaryDirectory() as temporary_directory:
         filename = Path(temporary_directory) / "values.h5"

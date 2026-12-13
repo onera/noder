@@ -11,6 +11,8 @@ pytestmark = pytest.mark.doc
 @pytest.mark.doc_example(target="noder.core.factory.arrayFromString")
 def test_array_from_string():
     # docs:start array_from_string
+    from noder.core import factory
+
     text = "blade section"
     payload = factory.arrayFromString(text)
     assert payload.hasString()
@@ -21,6 +23,8 @@ def test_array_from_string():
 @pytest.mark.doc_example(target="noder.core.factory.arrayFromUnicodeString")
 def test_array_from_unicode_string():
     # docs:start array_from_unicode_string
+    from noder.core import factory
+
     text = "ρω"
     payload = factory.arrayFromUnicodeString(text)
     assert payload.hasString()

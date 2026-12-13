@@ -36,7 +36,7 @@ class Array(arrayInCpp):
         """
         Returns True if the array is None, False otherwise.
         """
-        return arrayInCpp.isNone()
+        return super().isNone()
 
     def has_string(self):
         """
@@ -81,7 +81,7 @@ class Array(arrayInCpp):
         return super().extractString()
 
 
-    def get_flat_index(indices):
+    def get_flat_index(self, indices):
         """
         Return the flat index of the array respecting its shape and order.
         
