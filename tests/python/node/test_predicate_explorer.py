@@ -69,6 +69,17 @@ def test_predicate_boolean_precedence_and_quoted_operator_literals():
     assert root.pick().all_by_predicate('/t:FamilyName_t & d:BLA*') == [blade]
 
 
+def test_predicate_quoted_values_escape_the_matching_quote_by_doubling():
+    root = Node("root", "Root_t")
+    double_quote = Node('say"hello', "DataArray_t")
+    double_quote.attach_to(root)
+    single_quote = Node("it's ready", "DataArray_t")
+    single_quote.attach_to(root)
+
+    assert root.pick().all_by_predicate('/n:"say""hello"') == [double_quote]
+    assert root.pick().all_by_predicate("/n:'it''s ready'") == [single_quote]
+
+
 def test_integer_predicate_comparisons_preserve_64_bit_precision():
     root = Node("root", "Root_t")
 
