@@ -792,8 +792,9 @@ Clear link target metadata.
 
 )doc")
         .def("clear_expansion", &Node::clearExpansion, R"doc(
-Detach the lazy expansion backend after the node and its loaded descendants
-have been materialized.
+Detach this node from its lazy expansion backend. Any children or payload
+metadata not yet materialized through this node can no longer be loaded from
+the source file.
 )doc")
         .def("reload_node_data", [](Node& node, const std::string& filename) {
             node.reloadNodeData(filename);

@@ -82,7 +82,23 @@ def test_lazy_reader_and_node_loading_methods():
         assert not lazy_numbers.data_is_loaded()
         reader.ensure_data_loaded(lazy_numbers)
 
+        loaded_numbers = lazy_numbers
+        unloaded_label = reader.node_at_path("root/Label")
+        assert loaded_numbers is not None
+        assert unloaded_label is not None
+        assert loaded_numbers.data_is_loaded()
+        assert not unloaded_label.data_is_loaded()
+        np.testing.assert_array_equal(loaded_numbers.numpy(), [1, 2])
+
+        # Closing preserves cached payloads and blocks reads of unloaded data.
         reader.close()
         assert not reader.is_open()
+        np.testing.assert_array_equal(loaded_numbers.numpy(), [1, 2])
+        try:
+            unloaded_label.numpy()
+        except RuntimeError as error:
+            assert "file is closed" in str(error)
+        else:
+            raise AssertionError("Expected an unloaded payload read to fail after close")
         lazy_root.clear_expansion()
     # docs:end lazy_reader_and_node_loading

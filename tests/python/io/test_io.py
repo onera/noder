@@ -58,6 +58,8 @@ def test_lazy_hdf5_reader_is_metadata_first_and_navigation_aware(tmp_path):
     assert root.children_load_state() == "unloaded"
     assert root.loaded_children() == []
     assert root.child_count() == 4
+    assert root.children_load_state() == "unloaded"
+    assert root.loaded_children() == []
 
     reader.ensure_children_loaded(root, 2)
     assert root.children_load_state() == "partial"
@@ -66,6 +68,9 @@ def test_lazy_hdf5_reader_is_metadata_first_and_navigation_aware(tmp_path):
     assert root.loaded_children()[0].children_load_state() == "unloaded"
 
     first = root.loaded_children()[0]
+    assert not first.data_is_loaded()
+    assert first.data_is_scalar()
+    assert not first.data_is_string()
     assert not first.data_is_loaded()
     np.testing.assert_array_equal(first.numpy(), np.array([7], dtype=np.int32))
     assert first.data_is_loaded()
@@ -91,6 +96,29 @@ def test_lazy_hdf5_reader_is_metadata_first_and_navigation_aware(tmp_path):
 
     reader.close()
     assert not reader.is_open()
+
+
+def test_lazy_reader_close_keeps_loaded_payloads_and_blocks_unloaded_reads(tmp_path):
+    filename = str(tmp_path / "lazy-close.cgns")
+    _write_handcrafted_lazy_cgns_file(filename)
+
+    reader = gio.LazyHdf5Reader(filename)
+    root = reader.root()
+    reader.ensure_children_loaded(root)
+    first = reader.node_at_path("First")
+    second = reader.node_at_path("Second")
+    assert first is not None
+    assert second is not None
+
+    np.testing.assert_array_equal(first.numpy(), np.array([7], dtype=np.int32))
+    assert first.data_is_loaded()
+    assert not second.data_is_loaded()
+
+    reader.close()
+
+    np.testing.assert_array_equal(first.numpy(), np.array([7], dtype=np.int32))
+    with pytest.raises(RuntimeError, match="file is closed"):
+        second.numpy()
 
 
 def test_read_from_path_keeps_hdf5_payloads_lazy_and_detaches_result(tmp_path):
