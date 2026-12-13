@@ -723,6 +723,24 @@ def test_depth_shift_semantics():
     assert len(scalar_and_depth_3) == 2
 
 
+def test_navigation_handles_deep_trees_without_recursive_search():
+    root = Node("root", "Root_t")
+    current = root
+    depth = 1_500
+
+    for level in range(depth):
+        child = Node(f"level_{level}", "Level_t")
+        child.attach_to(current)
+        current = child
+
+    target = Node("target", "Target_t")
+    target.attach_to(current)
+
+    assert root.pick().by_name("target", depth=depth) is None
+    assert root.pick().by_name("target", depth=depth + 1) is target
+    assert root.pick().all_by_name("target", depth=depth + 1) == [target]
+
+
 def _build_navigation_example_tree():
     root = Node("root", "CGNSTree_t")
 

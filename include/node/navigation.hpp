@@ -15,7 +15,8 @@ class Node;
  * @brief Read-only traversal and query helper for Node trees.
  *
  * Navigation methods search descendants by name, type, data, glob or regex
- * matching, and combined predicates.
+ * matching, and combined predicates. Searches follow preorder, exclude the
+ * owner node, and use depth as the maximum number of descendant levels.
  */
 class Navigation {
 
