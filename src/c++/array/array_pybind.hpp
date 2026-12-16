@@ -27,51 +27,115 @@ void bindArray(py::module_& m) {
         m,
         "Array",
         R"doc(
-Pure C++ array payload exposed to Python through a NumPy bridge.
+Concrete array-backed Data payload. Array accepts NumPy arrays and other
+NumPy-convertible values, and exposes the stored values through a NumPy bridge.
 )doc")
+        .def(py::init<>(), "Construct an empty Array with no payload.")
+        .def(
+            py::init([](py::object object) {
+                return arraybridge::arrayFromPyObject(object);
+            }),
+            py::arg("data"),
+            R"doc(
+Create an Array from a NumPy-compatible value.
 
-        .def(py::init<>())
-        .def(py::init([](py::object object) {
-            return arraybridge::arrayFromPyObject(object);
-        }))
+Parameters
+----------
+data : object
+    ``None``, another Array, a NumPy array, a string, a numeric scalar, or
+    another value accepted by ``numpy.asarray``.
+)doc")
+        .def(
+            "__getitem__",
+            [](const Array& self, py::object key) {
+                py::object value = arraybridge::toPyObject(self).attr("__getitem__")(key);
+                return arraybridge::arrayFromPyObject(value);
+            },
+            py::arg("key"),
+            "Return the selected values as a new Array, using NumPy indexing.")
+        .def(
+            "__setitem__",
+            [](Array& self, py::object key, py::object value) {
+                arraybridge::toPyObject(self).attr("__setitem__")(key, value);
+            },
+            py::arg("key"),
+            py::arg("value"),
+            "Assign values at the selected indices, following NumPy assignment rules.")
+        .def("dimensions", &Array::dimensions, "Return the number of array dimensions.")
+        .def("size", &Array::size, "Return the total number of array elements.")
+        .def("shape", &Array::shape, "Return the array shape as a list of dimension sizes.")
+        .def("strides", &Array::strides, "Return the byte stride for each array dimension.")
+        .def("info", &Array::info, "Return a detailed description of the array and its layout.")
+        .def(
+            "getItemAtIndex",
+            getItemAtIndex,
+            py::arg("flat_index"),
+            "Return the typed scalar at a flat array index.")
+        .def(
+            "get_item_at_index",
+            getItemAtIndex,
+            py::arg("flat_index"),
+            "Return the typed scalar at a flat array index.")
+        .def("getPyArray", getPyArray, "Return the values as a NumPy array.")
+        .def("get_py_array", getPyArray, "Return the values as a NumPy array.")
+        .def("isNone", &Array::isNone, "Return whether this Array has no payload.")
+        .def("is_none", &Array::isNone, "Return whether this Array has no payload.")
+        .def("isScalar", &Array::isScalar, "Return whether this Array represents a scalar value.")
+        .def("is_scalar", &Array::isScalar, "Return whether this Array represents a scalar value.")
+        .def("isContiguous", &Array::isContiguous, "Return whether the array is contiguous in C or Fortran order.")
+        .def("is_contiguous", &Array::isContiguous, "Return whether the array is contiguous in C or Fortran order.")
+        .def("isContiguousInStyleC", &Array::isContiguousInStyleC, "Return whether the array is C-contiguous.")
+        .def("is_contiguous_in_style_c", &Array::isContiguousInStyleC, "Return whether the array is C-contiguous.")
+        .def("isContiguousInStyleFortran", &Array::isContiguousInStyleFortran, "Return whether the array is Fortran-contiguous.")
+        .def("is_contiguous_in_style_fortran", &Array::isContiguousInStyleFortran, "Return whether the array is Fortran-contiguous.")
+        .def("isWritable", &Array::isWritable, "Return whether the backing array permits writes.")
+        .def("is_writable", &Array::isWritable, "Return whether the backing array permits writes.")
+        .def("hasString", &Array::hasString, "Return whether the array stores string data.")
+        .def("has_string", &Array::hasString, "Return whether the array stores string data.")
+        .def(
+            "print",
+            &Array::print,
+            py::arg("max_chars") = 80,
+            "Print a compact representation, limited to ``max_chars`` characters.")
+        .def(
+            "getPrintString",
+            &Array::getPrintString,
+            py::arg("max_chars") = 80,
+            "Return a compact textual representation, limited to ``max_chars`` characters.")
+        .def(
+            "get_print_string",
+            &Array::getPrintString,
+            py::arg("max_chars") = 80,
+            "Return a compact textual representation, limited to ``max_chars`` characters.")
+        .def("extractString", &Array::extractString, "Return the array's string value, or an empty string for non-string data.")
+        .def("extract_string", &Array::extractString, "Return the array's string value, or an empty string for non-string data.")
+        .def(
+            "getFlatIndex",
+            &Array::getFlatIndex,
+            py::arg("indices"),
+            "Return the flat offset for multidimensional indices in the array's contiguous memory order.")
+        .def(
+            "get_flat_index",
+            &Array::getFlatIndex,
+            py::arg("indices"),
+            R"doc(
+Convert multidimensional indices to a flat array offset.
 
-        .def("__getitem__", [](const Array& self, py::object key) {
-            py::object value = arraybridge::toPyObject(self).attr("__getitem__")(key);
-            return arraybridge::arrayFromPyObject(value);
-        })
-        .def("__setitem__", [](Array& self, py::object key, py::object value) {
-            arraybridge::toPyObject(self).attr("__setitem__")(key, value);
-        })
-        .def("dimensions", &Array::dimensions)
-        .def("size", &Array::size)
-        .def("shape", &Array::shape)
-        .def("strides", &Array::strides)
-        .def("info", &Array::info)
-        .def("getItemAtIndex", getItemAtIndex)
-        .def("get_item_at_index", getItemAtIndex)
-        .def("getPyArray", getPyArray)
-        .def("get_py_array", getPyArray)
-        .def("isNone", &Array::isNone)
-        .def("is_none", &Array::isNone)
-        .def("isScalar", &Array::isScalar)
-        .def("is_scalar", &Array::isScalar)
-        .def("isContiguous", &Array::isContiguous)
-        .def("is_contiguous", &Array::isContiguous)
-        .def("isContiguousInStyleC", &Array::isContiguousInStyleC)
-        .def("is_contiguous_in_style_c", &Array::isContiguousInStyleC)
-        .def("isContiguousInStyleFortran", &Array::isContiguousInStyleFortran)
-        .def("is_contiguous_in_style_fortran", &Array::isContiguousInStyleFortran)
-        .def("isWritable", &Array::isWritable)
-        .def("is_writable", &Array::isWritable)
-        .def("hasString", &Array::hasString)
-        .def("has_string", &Array::hasString)
-        .def("print", &Array::print)
-        .def("getPrintString", &Array::getPrintString)
-        .def("get_print_string", &Array::getPrintString)
-        .def("extractString", &Array::extractString)
-        .def("extract_string", &Array::extractString)
-        .def("getFlatIndex", &Array::getFlatIndex)
-        .def("get_flat_index", &Array::getFlatIndex)
+Parameters
+----------
+indices : sequence[int]
+    One index for each array dimension, in axis order.
+
+Returns
+-------
+int
+    Flat offset for a C- or Fortran-contiguous array.
+
+Raises
+------
+ValueError
+    If the array is not contiguous in C or Fortran order.
+)doc")
         .def("__repr__", [](const Array& self) {
             std::ostringstream repr;
             repr << "Array(" << py::str(arraybridge::toPyObject(self).attr("__repr__")()).cast<std::string>() << ")";

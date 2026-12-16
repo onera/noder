@@ -15,8 +15,8 @@ def test_array_from_string():
 
     text = "blade section"
     payload = factory.arrayFromString(text)
-    assert payload.hasString()
-    assert payload.extractString() == text
+    assert payload.has_string()
+    assert payload.extract_string() == text
     # docs:end array_from_string
 
 
@@ -27,6 +27,6 @@ def test_array_from_unicode_string():
 
     text = "ρω"
     payload = factory.arrayFromUnicodeString(text)
-    assert payload.hasString()
-    assert payload.extractString() == text
+    assert payload.has_string()
+    assert payload.extract_string() == text
     # docs:end array_from_unicode_string

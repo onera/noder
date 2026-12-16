@@ -130,7 +130,7 @@ def test_data():
     import numpy as np
 
     node = new_node("values", "DataArray_t", np.array([1, 2, 3], dtype=np.int32))
-    assert np.array_equal(node.data().getPyArray(), np.array([1, 2, 3], dtype=np.int32))
+    assert np.array_equal(node.data().get_py_array(), np.array([1, 2, 3], dtype=np.int32))
     # docs:end data
 
 
@@ -142,7 +142,7 @@ def test_set_data():
 
     node = new_node("values", "DataArray_t")
     node.set_data([1.0, 2.0, 3.0])  # list/tuple are accepted and converted
-    assert np.array_equal(node.data().getPyArray(), np.array([1.0, 2.0, 3.0]))
+    assert np.array_equal(node.data().get_py_array(), np.array([1.0, 2.0, 3.0]))
     # docs:end set_data
 
 
@@ -321,8 +321,8 @@ def test_copy():
     root = new_node("root", "DataArray_t", np.array([1.0, 2.0]))
     shallow = root.copy()
     deep = root.copy(deep=True)
-    assert np.shares_memory(root.data().getPyArray(), shallow.data().getPyArray())
-    assert not np.shares_memory(root.data().getPyArray(), deep.data().getPyArray())
+    assert np.shares_memory(root.data().get_py_array(), shallow.data().get_py_array())
+    assert not np.shares_memory(root.data().get_py_array(), deep.data().get_py_array())
     # docs:end copy
 
 
@@ -484,7 +484,7 @@ def test_reload_node_data():
         root.write(filename)
         value.set_data(np.array([9], dtype=np.int32))
         value.reload_node_data(filename)
-        assert int(value.data().getPyArray()[0]) == 3
+        assert int(value.data().get_py_array()[0]) == 3
     # docs:end reload_node_data
 
 
@@ -508,7 +508,7 @@ def test_save_this_node_only():
         mutable_node.set_data(np.array([99], dtype=np.int32))
         mutable_node.save_this_node_only(filename)
         read_root = gio.read(filename)
-        assert int(read_root.get_at_path("root/mutable").data().getPyArray()[0]) == 99
+        assert int(read_root.get_at_path("root/mutable").data().get_py_array()[0]) == 99
     # docs:end save_this_node_only
 
 

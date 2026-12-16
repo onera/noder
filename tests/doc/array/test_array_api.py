@@ -13,7 +13,7 @@ def test_core_array_c_layout_and_writability():
     # docs:start array_c_layout_and_writability
     import numpy as np
 
-    from noder.core import Array
+    from noder import Array
 
     values = np.arange(6, dtype=np.int32).reshape(2, 3)
     array = Array(values)
@@ -49,34 +49,14 @@ def test_data_array_metadata_and_numpy_view():
     # docs:end data_array_metadata
 
 
-@pytest.mark.doc_example(target="noder.array.array.Array.is_none")
-@pytest.mark.doc_example(target="noder.array.array.Array.has_string")
-@pytest.mark.doc_example(target="noder.array.array.Array.is_scalar")
-@pytest.mark.doc_example(target="noder.array.array.Array.is_contiguous")
-@pytest.mark.doc_example(target="noder.array.array.Array.is_contiguous_in_style_c")
-@pytest.mark.doc_example(target="noder.array.array.Array.is_contiguous_in_style_fortran")
-@pytest.mark.doc_example(target="noder.array.array.Array.extract_string")
-@pytest.mark.doc_example(target="noder.array.array.Array.get_flat_index")
-def test_python_array_convenience_methods():
-    # docs:start python_array_convenience
-    import numpy as np
+def test_array_import_paths_share_the_compiled_type():
+    from noder import Array, Data
+    from noder.array import Array as package_array
+    from noder.array.array import Array as legacy_array
+    from noder.core import Array as core_array
+    from noder.core import Data as core_data
 
-    from noder.array.array import Array
-
-    empty = Array()
-    assert empty.is_none()
-
-    text = Array(np.array("hello", dtype="U5"))
-    assert text.has_string()
-    assert text.extract_string() == "hello"
-
-    scalar = Array(np.array(3.5))
-    assert scalar.is_scalar()
-
-    c_array = Array(np.arange(6).reshape(2, 3))
-    f_array = Array(np.asfortranarray(np.arange(6).reshape(2, 3)))
-    assert c_array.is_contiguous()
-    assert c_array.is_contiguous_in_style_c()
-    assert f_array.is_contiguous_in_style_fortran()
-    assert c_array.get_flat_index((1, 2)) == 5
-    # docs:end python_array_convenience
+    assert Array is core_array
+    assert package_array is core_array
+    assert legacy_array is core_array
+    assert Data is core_data

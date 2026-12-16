@@ -17,8 +17,8 @@ def test_full_matrix():
     from noder.core import factory
 
     values = factory.full_double((2, 3), 4.5)
-    assert values.getPyArray().shape == (2, 3)
-    assert np.all(values.getPyArray() == 4.5)
+    assert values.get_py_array().shape == (2, 3)
+    assert np.all(values.get_py_array() == 4.5)
     # docs:end full_matrix
 
 
@@ -28,7 +28,7 @@ def test_empty_matrix():
     from noder.core import factory
 
     values = factory.empty_int32((2, 3))
-    assert values.getPyArray().shape == (2, 3)
+    assert values.get_py_array().shape == (2, 3)
     # docs:end empty_matrix
 
 
@@ -40,7 +40,7 @@ def test_zero_matrix():
     from noder.core import factory
 
     values = factory.zeros_int32((2, 3))
-    assert np.all(values.getPyArray() == 0)
+    assert np.all(values.get_py_array() == 0)
     # docs:end zero_matrix
 
 
@@ -52,5 +52,5 @@ def test_one_matrix():
     from noder.core import factory
 
     values = factory.ones_int32((2, 3))
-    assert np.all(values.getPyArray() == 1)
+    assert np.all(values.get_py_array() == 1)
     # docs:end one_matrix

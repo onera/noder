@@ -58,7 +58,7 @@ def test_tutorial_typed_payloads():
     for name, expected in payloads.items():
         field = fields.pick().child_by_name(name)
         assert field is not None
-        assert field.data().getPyArray().dtype == expected.dtype
+        assert field.data().get_py_array().dtype == expected.dtype
 
 
 @pytest.mark.doc_example(target="noder.cgns.new_tree")
@@ -157,7 +157,7 @@ def test_tutorial_yaml_round_trip():
 
     assert restored_pressure is not None
     np.testing.assert_array_equal(
-        restored_pressure.data().getPyArray(), [101325.0, 100980.0]
+        restored_pressure.data().get_py_array(), [101325.0, 100980.0]
     )
 
 
@@ -199,7 +199,7 @@ def test_tutorial_cgns_hdf5_round_trip():
 
     assert restored_pressure is not None
     np.testing.assert_array_equal(
-        restored_pressure.data().getPyArray(), [[0.0, 1.0], [1.0, 2.0], [2.0, 3.0]]
+        restored_pressure.data().get_py_array(), [[0.0, 1.0], [1.0, 2.0], [2.0, 3.0]]
     )
 
 
@@ -230,5 +230,5 @@ def test_tutorial_cgns_python_interoperability():
     restored_pressure = restored.pick().by_name("Pressure")
     assert restored_pressure is not None
     np.testing.assert_array_equal(
-        restored_pressure.data().getPyArray(), [[0.0, 1.0], [1.0, 2.0], [2.0, 3.0]]
+        restored_pressure.data().get_py_array(), [[0.0, 1.0], [1.0, 2.0], [2.0, 3.0]]
     )

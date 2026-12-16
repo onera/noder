@@ -17,6 +17,7 @@ from noder.cgns import merge
 from noder.cgns import new_tree
 from noder.cgns import new_zone_from_dict
 from noder.core import Array
+from noder.core import Data
 from noder.core import Node
 from noder.core import factory
 from noder.core import io as _core_io
@@ -34,7 +35,7 @@ from . import _cgns
 from . import _version
 from . import cgns
 from . import core
-__all__: list = ['__version__', 'get_package_dir', 'get_include_dir', 'get_cmake_dir', 'Node', 'Array', 'Tree', 'Base', 'Zone', 'factory', 'registerDefaultFactory', 'new_node', 'zeros', 'new_base', 'new_tree', 'new_zone_from_arrays', 'new_zone_from_dict', 'add', 'merge', 'read', 'read_from_path', 'write_numpy', 'read_numpy', 'pyCGNSToNode', 'nodeToPyCGNS']
+__all__: list = ['__version__', 'get_package_dir', 'get_include_dir', 'get_cmake_dir', 'Node', 'Array', 'Data', 'Tree', 'Base', 'Zone', 'factory', 'registerDefaultFactory', 'new_node', 'zeros', 'new_base', 'new_tree', 'new_zone_from_arrays', 'new_zone_from_dict', 'add', 'merge', 'read', 'read_from_path', 'write_numpy', 'read_numpy', 'pyCGNSToNode', 'nodeToPyCGNS']
 def get_cmake_dir() -> str:
     ...
 def get_include_dir() -> str:

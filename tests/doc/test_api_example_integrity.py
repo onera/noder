@@ -12,7 +12,6 @@ import pytest
 import noder.core as core
 import noder.core.io as io
 import noder._cgns as cgns
-import noder.array.array as python_array
 
 pytestmark = pytest.mark.doc
 
@@ -56,7 +55,6 @@ def test_every_documented_api_method_has_an_example():
         (core._NodeGroup, set(), {"nodes"}),
         (core.Array, {"__init__", "__getitem__", "__setitem__"}, None),
         (core.Data, set(), None),
-        (python_array.Array, set(), None),
         (cgns.Base, set(), None),
         (cgns.Tree, set(), None),
         (cgns.Zone, set(), None),

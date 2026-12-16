@@ -1,6 +1,6 @@
 """Executable documentation examples."""
 
-from noder.core import Array, Node
+from noder import Array, Node
 
 import pytest
 
@@ -22,7 +22,7 @@ def test_data_has_string():
 @pytest.mark.doc_example(target='noder.core.Data.is_none')
 def test_data_is_none():
     # docs:start data_is_none
-    from noder.core import Array
+    from noder import Array
 
     data = Array()
     assert data.is_none()

@@ -18,6 +18,7 @@ __all__ = [
     # Main classes
     "Node",
     "Array",
+    "Data",
     "Tree",
     "Base",
     "Zone",
@@ -48,6 +49,7 @@ from .core import (
     factory,
     Node,
     Array,
+    Data,
     new_node,
     pyCGNSToNode,
     nodeToPyCGNS,

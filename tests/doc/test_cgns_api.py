@@ -194,9 +194,9 @@ def test_zone_coordinate_methods():
     np.testing.assert_array_equal(zone.x(), x)
     np.testing.assert_array_equal(zone.y(), y)
     np.testing.assert_array_equal(zone.z(), z)
-    np.testing.assert_array_equal(zone.x_array().getPyArray(), x)
-    np.testing.assert_array_equal(zone.y_array().getPyArray(), y)
-    np.testing.assert_array_equal(zone.z_array().getPyArray(), z)
+    np.testing.assert_array_equal(zone.x_array().get_py_array(), x)
+    np.testing.assert_array_equal(zone.y_array().get_py_array(), y)
+    np.testing.assert_array_equal(zone.z_array().get_py_array(), z)
     # docs:end zone_coordinate_methods
 
 
@@ -228,7 +228,7 @@ def test_zone_field_methods():
     assert zone.field("Pressure").shape == (3, 3, 3)
     fields = zone.fields(["Pressure", "Temperature"], return_type="dict")
     assert set(fields) == {"Pressure", "Temperature"}
-    np.testing.assert_array_equal(zone.field_array("Pressure").getPyArray(), pressure)
+    np.testing.assert_array_equal(zone.field_array("Pressure").get_py_array(), pressure)
     assert set(zone.all_fields(include_coordinates=False)) == {"Pressure", "Temperature"}
     zone.assert_fields_size_coherency()
 
