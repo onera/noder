@@ -122,28 +122,35 @@ bool matchesScalarData(const Node& node, const T& expected) {
     return data.isScalar() && data == expected;
 }
 
-bool matchesDataFilter(const Node& node, const std::string& expected) {
-    return expected.empty() || matchesStringData(node, expected);
-}
-
-template <typename T>
-bool matchesDataFilter(const Node& node, const T& expected) {
-    return matchesScalarData(node, expected);
-}
-
-template <typename T>
-bool matchesAnd(
+bool matchesNameAndType(
     const Node& node,
     const std::string& name,
-    const std::string& type,
-    const T& data) {
+    const std::string& type) {
     if (!name.empty() && node.name() != name) {
         return false;
     }
     if (!type.empty() && node.type() != type) {
         return false;
     }
-    return matchesDataFilter(node, data);
+    return true;
+}
+
+bool matchesAndString(
+    const Node& node,
+    const std::string& name,
+    const std::string& type,
+    const std::string& data) {
+    return matchesNameAndType(node, name, type) &&
+        (data.empty() || matchesStringData(node, data));
+}
+
+template <typename T>
+bool matchesAndScalar(
+    const Node& node,
+    const std::string& name,
+    const std::string& type,
+    const T& data) {
+    return matchesNameAndType(node, name, type) && matchesScalarData(node, data);
 }
 
 } // namespace
@@ -384,7 +391,7 @@ std::shared_ptr<Node> Navigation::byAnd(
     const std::string& data,
     const size_t& depth) {
     return firstDescendantMatching(_node, depth, [&](const Node& node) {
-        return matchesAnd(node, name, type, data);
+        return matchesAndString(node, name, type, data);
     });
 }
 
@@ -403,7 +410,7 @@ std::shared_ptr<Node> Navigation::byAnd(
     const T& data,
     const size_t& depth) {
     return firstDescendantMatching(_node, depth, [&](const Node& node) {
-        return matchesAnd(node, name, type, data);
+        return matchesAndScalar(node, name, type, data);
     });
 }
 
@@ -412,7 +419,9 @@ std::vector<std::shared_ptr<Node>> Navigation::allByAnd(
     const std::string& type,
     const std::string& data,
     const size_t& depth) {
-    return allByAnd<std::string>(name, type, data, depth);
+    return allDescendantsMatching(_node, depth, [&](const Node& node) {
+        return matchesAndString(node, name, type, data);
+    });
 }
 
 std::vector<std::shared_ptr<Node>> Navigation::allByAnd(
@@ -498,7 +507,7 @@ std::vector<std::shared_ptr<Node>> Navigation::allByAnd(
     const T& data,
     const size_t& depth) {
     return allDescendantsMatching(_node, depth, [&](const Node& node) {
-        return matchesAnd(node, name, type, data);
+        return matchesAndScalar(node, name, type, data);
     });
 }
 
