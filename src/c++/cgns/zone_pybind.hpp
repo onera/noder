@@ -208,15 +208,16 @@ Not implemented on purpose: ``save`` and ``useEquation``.
                 zone->isStructured();
                 return zone;
             }),
-            py::arg("name") = "Zone")
-        .def("is_structured", &Zone::isStructured)
-        .def("is_unstructured", &Zone::isUnstructured)
-        .def("get_elements_types", &Zone::getElementsTypes)
-        .def("dim", &Zone::dim)
-        .def("shape", &Zone::shape)
-        .def("shape_of_coordinates", &Zone::shapeOfCoordinates)
-        .def("number_of_points", &Zone::numberOfPoints)
-        .def("number_of_cells", &Zone::numberOfCells)
+            py::arg("name") = "Zone",
+            "Construct an empty structured Zone with the given name.")
+        .def("is_structured", &Zone::isStructured, "Return whether this Zone is structured.")
+        .def("is_unstructured", &Zone::isUnstructured, "Return whether this Zone is unstructured.")
+        .def("get_elements_types", &Zone::getElementsTypes, "Return the unique element types present in this Zone.")
+        .def("dim", &Zone::dim, "Return the number of cell dimensions in this Zone.")
+        .def("shape", &Zone::shape, "Return the shape of the vertex coordinate arrays.")
+        .def("shape_of_coordinates", &Zone::shapeOfCoordinates, "Return the shape of a coordinate array.")
+        .def("number_of_points", &Zone::numberOfPoints, "Return the number of vertices in this Zone.")
+        .def("number_of_cells", &Zone::numberOfCells, "Return the number of cells in this Zone.")
         .def(
             "new_fields",
             [](Zone& zone,
@@ -247,14 +248,50 @@ Not implemented on purpose: ``save`` and ``useEquation``.
             py::arg("grid_location") = "auto",
             py::arg("dtype") = py::str("float64"),
             py::arg("return_type") = "list",
-            py::arg("ravel") = false)
+            py::arg("ravel") = false,
+            R"doc(
+Create or replace named fields in a flow-solution container.
+
+Parameters
+----------
+input_fields : str, list[str], tuple[str, ...], or dict[str, scalar]
+    Field name or names to create. A dictionary supplies each field's initial
+    scalar value; names alone are initialized to zero.
+container : str, default ``"FlowSolution"``
+    Flow-solution container to create or update.
+grid_location : {``"auto"``, ``"Vertex"``, ``"CellCenter"``}, default ``"auto"``
+    Location for new fields. Automatically selects a default for the container
+    name (for example, ``FlowSolution`` uses Vertex and ``FlowSolution#Centers`` uses CellCenter).
+dtype : dtype-like, default ``"float64"``
+    NumPy dtype or dtype name used for created fields.
+return_type : {``"list"``, ``"dict"``}, default ``"list"``
+    Return data as a list or a dictionary keyed by field name. A single field
+    requested with ``"list"`` is returned directly.
+ravel : bool, default ``False``
+    Return flattened data arrays when true.
+
+Returns
+-------
+numpy.ndarray, list, or dict
+    Created field data.
+)doc")
         .def(
             "remove_fields",
             [](Zone& zone, const py::object& fieldNames, const std::string& container) {
                 zone.removeFields(fieldNamesFromPyObject(fieldNames, "remove_fields"), container);
             },
             py::arg("field_names"),
-            py::arg("container") = "FlowSolution")
+            py::arg("container") = "FlowSolution",
+            R"doc(
+Remove one or more fields from a flow-solution container.
+
+Parameters
+----------
+field_names : str, list[str], or tuple[str, ...]
+    Name or names of the fields to remove.
+container : str, default ``"FlowSolution"``
+    Container from which to remove the fields. A missing container is ignored.
+)doc")
         .def(
             "fields",
             [](Zone& zone,
@@ -282,7 +319,31 @@ Not implemented on purpose: ``save`` and ``useEquation``.
             py::arg("behavior_if_not_found") = "create",
             py::arg("dtype") = py::str("float64"),
             py::arg("return_type") = "list",
-            py::arg("ravel") = false)
+            py::arg("ravel") = false,
+            R"doc(
+Return named fields from a flow-solution container.
+
+Parameters
+----------
+field_names : str, list[str], or tuple[str, ...]
+    Field name or names to retrieve.
+container : str, default ``"FlowSolution"``
+    Flow-solution container to search.
+behavior_if_not_found : {``"create"``, ``"raise"``, ``"pass"``}, default ``"create"``
+    Create missing fields, raise an error, or return ``None`` for missing data.
+dtype : dtype-like, default ``"float64"``
+    NumPy dtype or dtype name used if missing fields are created.
+return_type : {``"list"``, ``"dict"``}, default ``"list"``
+    Return data as a list or a dictionary keyed by field name. A single field
+    requested with ``"list"`` is returned directly.
+ravel : bool, default ``False``
+    Return flattened data arrays when true.
+
+Returns
+-------
+numpy.ndarray, list, dict, or None
+    Field data, according to ``return_type`` and ``behavior_if_not_found``.
+)doc")
         .def(
             "field",
             [](Zone& zone,
@@ -303,7 +364,28 @@ Not implemented on purpose: ``save`` and ``useEquation``.
             py::arg("container") = "FlowSolution",
             py::arg("behavior_if_not_found") = "create",
             py::arg("dtype") = py::str("float64"),
-            py::arg("ravel") = false)
+            py::arg("ravel") = false,
+            R"doc(
+Return one field from a flow-solution container.
+
+Parameters
+----------
+field_name : str
+    Name of the field to retrieve.
+container : str, default ``"FlowSolution"``
+    Flow-solution container to search.
+behavior_if_not_found : {``"create"``, ``"raise"``, ``"pass"``}, default ``"create"``
+    Create a zero-filled field, raise an error, or return ``None`` when absent.
+dtype : dtype-like, default ``"float64"``
+    NumPy dtype or dtype name used if the field is created.
+ravel : bool, default ``False``
+    Return a flattened data array when true.
+
+Returns
+-------
+numpy.ndarray or None
+    Field data, or ``None`` when ``behavior_if_not_found="pass"`` and absent.
+)doc")
         .def(
             "field_array",
             [](Zone& zone,
@@ -323,14 +405,51 @@ Not implemented on purpose: ``save`` and ``useEquation``.
             py::arg("container") = "FlowSolution",
             py::arg("behavior_if_not_found") = "create",
             py::arg("dtype") = py::str("float64"),
-            py::arg("ravel") = false)
+            py::arg("ravel") = false,
+            R"doc(
+Return one field as a ``noder.core.Array`` wrapper.
+
+Parameters
+----------
+field_name : str
+    Name of the field to retrieve.
+container : str, default ``"FlowSolution"``
+    Flow-solution container to search.
+behavior_if_not_found : {``"create"``, ``"raise"``, ``"pass"``}, default ``"create"``
+    Create a zero-filled field, raise an error, or return ``None`` when absent.
+dtype : dtype-like, default ``"float64"``
+    NumPy dtype or dtype name used if the field is created.
+ravel : bool, default ``False``
+    Return a flattened data array when true.
+
+Returns
+-------
+noder.core.Array or None
+    Array wrapper for the field, or ``None`` when it is absent and passed through.
+)doc")
         .def(
             "xyz",
             [](const Zone& zone, const std::string& returnType, bool ravel) {
                 return pyObjectFromCoordinates(zone.xyz(ravel), returnType);
             },
             py::arg("return_type") = "list",
-            py::arg("ravel") = false)
+            py::arg("ravel") = false,
+            R"doc(
+Return the X, Y, and Z coordinate arrays.
+
+Parameters
+----------
+return_type : {``"list"``, ``"dict"``}, default ``"list"``
+    Return coordinates as a list in X/Y/Z order or a dictionary keyed by
+    ``CoordinateX``, ``CoordinateY``, and ``CoordinateZ``.
+ravel : bool, default ``False``
+    Return flattened arrays when true.
+
+Returns
+-------
+list or dict
+    The three coordinate arrays.
+)doc")
         .def(
             "xy",
             [](const Zone& zone, const std::string& returnType, bool ravel) -> py::object {
@@ -350,7 +469,23 @@ Not implemented on purpose: ``save`` and ``useEquation``.
                 throw py::value_error("return_type must be 'list' or 'dict'");
             },
             py::arg("return_type") = "list",
-            py::arg("ravel") = false)
+            py::arg("ravel") = false,
+            R"doc(
+Return the X and Y coordinate arrays.
+
+Parameters
+----------
+return_type : {``"list"``, ``"dict"``}, default ``"list"``
+    Return coordinates in X/Y order or keyed by ``CoordinateX`` and
+    ``CoordinateY``.
+ravel : bool, default ``False``
+    Return flattened arrays when true.
+
+Returns
+-------
+list or dict
+    The X and Y coordinate arrays.
+)doc")
         .def(
             "xz",
             [](const Zone& zone, const std::string& returnType, bool ravel) -> py::object {
@@ -370,7 +505,23 @@ Not implemented on purpose: ``save`` and ``useEquation``.
                 throw py::value_error("return_type must be 'list' or 'dict'");
             },
             py::arg("return_type") = "list",
-            py::arg("ravel") = false)
+            py::arg("ravel") = false,
+            R"doc(
+Return the X and Z coordinate arrays.
+
+Parameters
+----------
+return_type : {``"list"``, ``"dict"``}, default ``"list"``
+    Return coordinates in X/Z order or keyed by ``CoordinateX`` and
+    ``CoordinateZ``.
+ravel : bool, default ``False``
+    Return flattened arrays when true.
+
+Returns
+-------
+list or dict
+    The X and Z coordinate arrays.
+)doc")
         .def(
             "yz",
             [](const Zone& zone, const std::string& returnType, bool ravel) -> py::object {
@@ -390,13 +541,53 @@ Not implemented on purpose: ``save`` and ``useEquation``.
                 throw py::value_error("return_type must be 'list' or 'dict'");
             },
             py::arg("return_type") = "list",
-            py::arg("ravel") = false)
-        .def("x", [](const Zone& zone, bool ravel) { return pyObjectFromData(zone.x(ravel)); }, py::arg("ravel") = false)
-        .def("y", [](const Zone& zone, bool ravel) { return pyObjectFromData(zone.y(ravel)); }, py::arg("ravel") = false)
-        .def("z", [](const Zone& zone, bool ravel) { return pyObjectFromData(zone.z(ravel)); }, py::arg("ravel") = false)
-        .def("x_array", &Zone::xArray, py::arg("ravel") = false)
-        .def("y_array", &Zone::yArray, py::arg("ravel") = false)
-        .def("z_array", &Zone::zArray, py::arg("ravel") = false)
+            py::arg("ravel") = false,
+            R"doc(
+Return the Y and Z coordinate arrays.
+
+Parameters
+----------
+return_type : {``"list"``, ``"dict"``}, default ``"list"``
+    Return coordinates in Y/Z order or keyed by ``CoordinateY`` and
+    ``CoordinateZ``.
+ravel : bool, default ``False``
+    Return flattened arrays when true.
+
+Returns
+-------
+list or dict
+    The Y and Z coordinate arrays.
+)doc")
+        .def(
+            "x",
+            [](const Zone& zone, bool ravel) { return pyObjectFromData(zone.x(ravel)); },
+            py::arg("ravel") = false,
+            "Return the X coordinate data; set ``ravel=True`` to flatten it.")
+        .def(
+            "y",
+            [](const Zone& zone, bool ravel) { return pyObjectFromData(zone.y(ravel)); },
+            py::arg("ravel") = false,
+            "Return the Y coordinate data; set ``ravel=True`` to flatten it.")
+        .def(
+            "z",
+            [](const Zone& zone, bool ravel) { return pyObjectFromData(zone.z(ravel)); },
+            py::arg("ravel") = false,
+            "Return the Z coordinate data; set ``ravel=True`` to flatten it.")
+        .def(
+            "x_array",
+            &Zone::xArray,
+            py::arg("ravel") = false,
+            "Return the X coordinate as a ``noder.core.Array`` wrapper.")
+        .def(
+            "y_array",
+            &Zone::yArray,
+            py::arg("ravel") = false,
+            "Return the Y coordinate as a ``noder.core.Array`` wrapper.")
+        .def(
+            "z_array",
+            &Zone::zArray,
+            py::arg("ravel") = false,
+            "Return the Z coordinate as a ``noder.core.Array`` wrapper.")
         .def(
             "all_fields",
             [](const Zone& zone,
@@ -410,26 +601,106 @@ Not implemented on purpose: ``save`` and ``useEquation``.
             py::arg("include_coordinates") = true,
             py::arg("return_type") = "dict",
             py::arg("ravel") = false,
-            py::arg("append_container_to_field_name") = false)
-        .def("assert_fields_size_coherency", &Zone::assertFieldsSizeCoherency)
-        .def("infer_location", &Zone::inferLocation, py::arg("container"))
-        .def("has_fields", &Zone::hasFields)
-        .def("get_array_shapes", &Zone::getArrayShapes)
-        .def("update_shape", &Zone::updateShape)
+            py::arg("append_container_to_field_name") = false,
+            R"doc(
+Return the coordinates and solution fields stored in this Zone.
+
+Parameters
+----------
+include_coordinates : bool, default ``True``
+    Include CoordinateX, CoordinateY, and CoordinateZ.
+return_type : {``"dict"``, ``"list"``}, default ``"dict"``
+    Return data keyed by field name or as a list in traversal order.
+ravel : bool, default ``False``
+    Return flattened data arrays when true.
+append_container_to_field_name : bool, default ``False``
+    Prefix solution field names with their container name to avoid collisions.
+
+Returns
+-------
+dict or list
+    Coordinate and field data.
+)doc")
+        .def(
+            "assert_fields_size_coherency",
+            &Zone::assertFieldsSizeCoherency,
+            "Check that solution fields have consistent sizes for their GridLocation.")
+        .def(
+            "infer_location",
+            &Zone::inferLocation,
+            py::arg("container"),
+            R"doc(
+Infer whether a flow-solution container stores vertex or cell-centered data.
+
+Parameters
+----------
+container : str
+    Name of a flow-solution container, such as ``"FlowSolution"``.
+
+Returns
+-------
+str
+    ``"Vertex"`` or ``"CellCenter"``.
+)doc")
+        .def("has_fields", &Zone::hasFields, "Return whether this Zone has any flow-solution containers.")
+        .def(
+            "get_array_shapes",
+            &Zone::getArrayShapes,
+            "Return the vertex and cell-center array shapes as a pair of dimension lists.")
+        .def(
+            "update_shape",
+            &Zone::updateShape,
+            "Recompute the Zone_t size data from its coordinate and field arrays.")
         .def(
             "resize_vertex_arrays",
             &Zone::resizeVertexArrays,
             py::arg("number_of_points"),
-            py::arg("preserve_values") = true)
-        .def("is_empty", &Zone::isEmpty)
-        .def("boundaries", &Zone::boundaries)
-        .def("boundary", &Zone::boundary, py::arg("index") = "i", py::arg("bound") = "min")
-        .def("imin", &Zone::imin)
-        .def("imax", &Zone::imax)
-        .def("jmin", &Zone::jmin)
-        .def("jmax", &Zone::jmax)
-        .def("kmin", &Zone::kmin)
-        .def("kmax", &Zone::kmax);
+            py::arg("preserve_values") = true,
+            R"doc(
+Resize the coordinate and vertex-centered arrays to a new point count.
+
+Existing values are copied up to the new length when ``preserve_values`` is
+true; added entries are zero-filled. Cell-centered containers are not supported.
+
+Parameters
+----------
+number_of_points : int
+    New number of vertices for each one-dimensional array.
+preserve_values : bool, default ``True``
+    Preserve values that fit within the new size.
+)doc")
+        .def("is_empty", &Zone::isEmpty, "Return whether this Zone has no coordinate arrays with data.")
+        .def(
+            "boundaries",
+            &Zone::boundaries,
+            "Return the structured Zone's boundary Zones in I/J/K min/max order.")
+        .def(
+            "boundary",
+            &Zone::boundary,
+            py::arg("index") = "i",
+            py::arg("bound") = "min",
+            R"doc(
+Extract one boundary face from a structured Zone.
+
+Parameters
+----------
+index : {``"i"``, ``"j"``, ``"k"``}, default ``"i"``
+    Coordinate axis normal to the requested face. The axis must exist in the
+    Zone dimension.
+bound : {``"min"``, ``"max"``}, default ``"min"``
+    Select the minimum or maximum side of the axis.
+
+Returns
+-------
+noder._cgns.Zone
+    New boundary Zone containing sliced coordinates and fields.
+)doc")
+        .def("imin", &Zone::imin, "Return the minimum-I boundary Zone.")
+        .def("imax", &Zone::imax, "Return the maximum-I boundary Zone.")
+        .def("jmin", &Zone::jmin, "Return the minimum-J boundary Zone.")
+        .def("jmax", &Zone::jmax, "Return the maximum-J boundary Zone.")
+        .def("kmin", &Zone::kmin, "Return the minimum-K boundary Zone.")
+        .def("kmax", &Zone::kmax, "Return the maximum-K boundary Zone.");
 
     m.def(
         "new_zone_from_arrays",
