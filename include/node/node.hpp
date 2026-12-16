@@ -74,6 +74,8 @@ struct NODE_EXPORT ParameterValue {
     /** @brief Sequence payload when kind is List. */
     ListEntries listEntries;
 
+    /** @brief Construct an empty null-like value. */
+    ParameterValue();
     /** @brief Build a null-like value. */
     static ParameterValue makeNull();
     /** @brief Build a leaf Data value. */

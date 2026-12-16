@@ -429,6 +429,8 @@ std::shared_ptr<Node> Node::makeCopyShell() const {
     return std::make_shared<Node>(_name, _type);
 }
 
+ParameterValue::ParameterValue() = default;
+
 ParameterValue ParameterValue::makeNull() {
     return ParameterValue{};
 }

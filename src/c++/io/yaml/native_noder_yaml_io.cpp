@@ -42,6 +42,8 @@ struct YamlValue {
     ArrayEntries arrayEntries;
     ObjectEntries objectEntries;
 
+    YamlValue();
+
     static YamlValue makeNull() {
         return YamlValue{};
     }
@@ -81,6 +83,8 @@ struct YamlValue {
         return yamlValue;
     }
 };
+
+YamlValue::YamlValue() = default;
 
 struct YamlLine {
     size_t indent = 0;
