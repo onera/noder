@@ -99,6 +99,7 @@ def test_api_examples_run_without_test_module_globals():
         "noder.core.io.read",
         "noder.core.io.read_numpy",
         "noder.core.io.write_numpy",
+        "noder.read_from_path",
     }
 
     for (filename, marker), targets in sorted(_examples_by_marker().items()):

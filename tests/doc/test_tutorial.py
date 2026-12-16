@@ -62,6 +62,7 @@ def test_tutorial_typed_payloads():
 
 
 @pytest.mark.doc_example(target="noder.cgns.new_tree")
+@pytest.mark.doc_example(target="noder.cgns.new_zone_from_dict")
 def test_tutorial_cgns_constructors():
     # docs:start cgns-constructors
     import numpy as np

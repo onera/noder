@@ -45,6 +45,36 @@ def test_read_cgns_file():
     # docs:end read_cgns_file
 
 
+@pytest.mark.doc_example(target="noder.read_from_path")
+@pytest.mark.skipif(not ENABLE_HDF5_IO, reason="HDF5 support not enabled in the build.")
+def test_read_node_at_path():
+    # docs:start read_node_at_path
+    from pathlib import Path
+    from tempfile import TemporaryDirectory
+
+    import numpy as np
+    import noder
+
+    root = noder.new_node("root", "DataArray_t")
+    noder.new_node(
+        "Numbers",
+        "DataArray_t",
+        np.array([3, 5, 8], dtype=np.int32),
+        parent=root,
+    )
+
+    with TemporaryDirectory() as temporary_directory:
+        filename = Path(temporary_directory) / "values.cgns"
+        root.write(str(filename))
+        numbers = noder.read_from_path(filename, "root/Numbers")
+
+    assert numbers is not None
+    assert numbers.name() == "Numbers"
+    assert numbers.parent() is None
+    np.testing.assert_array_equal(numbers.numpy(), [3, 5, 8])
+    # docs:end read_node_at_path
+
+
 @pytest.mark.doc_example(target="noder.core.io.write_numpy")
 @pytest.mark.doc_example(target="noder.core.io.read_numpy")
 @pytest.mark.skipif(not ENABLE_HDF5_IO, reason="HDF5 support not enabled in the build.")

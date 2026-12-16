@@ -52,7 +52,24 @@ def _add_named_base(tree: Tree, base_name: str, value) -> None:
 
 
 def add(*data1, **data2) -> Tree:
-    """Collect nodes into a single CGNS Tree, following treelab-style rules."""
+    """Build a CGNS Tree from nodes and named bases.
+
+    Positional arguments can be Nodes, nested lists or tuples of Nodes, or a
+    mapping from base names to Nodes. Keyword arguments add a named Base for
+    each key; each value can be one Node or a nested list or tuple of Nodes.
+    Passing a Tree or Base as a named-base value contributes its zones.
+
+    Nodes added to the result are attached to the returned tree, so an input
+    node that already has a parent is reparented.
+
+    Args:
+        *data1: Nodes, nested Node sequences, or mappings of base names to
+            Nodes.
+        **data2: Base names mapped to Nodes or nested Node sequences.
+
+    Returns:
+        Tree: A new Tree containing the supplied nodes and bases.
+    """
     tree = Tree()
 
     for item in data1:
@@ -71,7 +88,25 @@ def add(*data1, **data2) -> Tree:
 
 
 def merge(nodes) -> Node:
-    """Merge a non-empty sequence of nodes into a copied first node."""
+    """Merge same-named Nodes into a copy of the first Node.
+
+    Children with matching names are merged recursively. The input Nodes are
+    left unchanged. Nodes must have the same name, except that ``CGNSTree``
+    and ``HDF5 MotherNode`` are accepted as equivalent root names.
+
+    Args:
+        nodes (list[Node] or tuple[Node, ...]): A non-empty sequence of Nodes
+            to merge, in order. Later Nodes contribute or update descendants
+            in the result.
+
+    Returns:
+        Node: A copy of the first Node with the other Nodes merged into it.
+
+    Raises:
+        TypeError: If ``nodes`` is not a list or tuple, or contains a
+            non-Node value.
+        ValueError: If ``nodes`` is empty or the Node names are incompatible.
+    """
     if not isinstance(nodes, (list, tuple)):
         raise TypeError("merge: nodes must be a list or tuple")
     if not nodes:
@@ -86,7 +121,26 @@ def merge(nodes) -> Node:
 
 
 def new_zone_from_dict(name: str, arrays_by_name: collections.abc.Mapping) -> Zone:
-    """Construct a structured Zone from an ordered mapping of names to arrays."""
+    """Construct a structured Zone from a mapping of array names to values.
+
+    Mapping iteration order determines the order in which arrays are added.
+    The mapping must be non-empty, and all values must have the same shape.
+    Use Fortran-contiguous NumPy arrays for CGNS coordinate and field data.
+    Names ``"x"``, ``"y"`` and ``"z"`` create the corresponding coordinate
+    arrays; other names are stored in ``FlowSolution``.
+
+    Args:
+        name: Name for the new Zone.
+        arrays_by_name: Mapping from array names to array-compatible values.
+
+    Returns:
+        Zone: The structured Zone containing the supplied arrays.
+
+    Raises:
+        TypeError: If ``arrays_by_name`` is not a mapping.
+        ValueError: If the mapping is empty or its arrays have different
+            shapes.
+    """
     if not isinstance(arrays_by_name, collections.abc.Mapping):
         raise TypeError("new_zone_from_dict: arrays_by_name must be a mapping")
     return new_zone_from_arrays(name, list(arrays_by_name.keys()), list(arrays_by_name.values()))

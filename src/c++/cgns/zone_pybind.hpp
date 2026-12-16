@@ -442,9 +442,31 @@ Not implemented on purpose: ``save`` and ``useEquation``.
         R"doc(
 Construct a structured CGNS Zone from a sequence of array names and arrays.
 
-Coordinate shortcuts ``x``, ``y`` and ``z`` are mapped to
-``CoordinateX``, ``CoordinateY`` and ``CoordinateZ``. Other arrays are placed
-in ``FlowSolution``.
+Parameters
+----------
+name : str
+    Name assigned to the new Zone.
+array_names : sequence[str]
+    Names corresponding one-to-one with ``arrays``. The names ``"x"``,
+    ``"y"`` and ``"z"`` are shortcuts for ``CoordinateX``, ``CoordinateY``
+    and ``CoordinateZ``. Other names are stored in ``FlowSolution``.
+arrays : list[array-like] or tuple[array-like, ...]
+    Non-empty list or tuple of NumPy arrays or array-compatible values. Each
+    array must have the same shape as the others. For CGNS data, provide
+    Fortran-contiguous arrays (for example, ``np.asfortranarray(values)``).
+
+Returns
+-------
+noder._cgns.Zone
+    A structured Zone containing the coordinates and fields.
+
+Raises
+------
+ValueError
+    If the sequences have different lengths, contain no arrays, contain
+    ``None``, or have arrays with different shapes.
+TypeError
+    If ``arrays`` is not a list or tuple.
 )doc");
 }
 

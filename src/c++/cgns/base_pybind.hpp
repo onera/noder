@@ -110,10 +110,26 @@ This class provides treelab-inspired zone aggregation helpers.
         py::arg("name"),
         py::arg("zones"),
         R"doc(
-Construct a CGNSBase_t node from a list of zones.
+Construct a CGNS ``Base`` from a sequence of zones.
 
-The base dimensions are inferred from the zones and must be coherent across
-all provided zones.
+Parameters
+----------
+name : str
+    Name assigned to the new Base.
+zones : sequence[noder._cgns.Zone]
+    Zones to attach to the Base. Their cell dimensions must be coherent.
+
+Returns
+-------
+noder._cgns.Base
+    The new Base, with cell and physical dimensions inferred from its zones.
+
+Raises
+------
+ValueError
+    If the zone dimensions cannot be combined into coherent Base dimensions.
+TypeError
+    If a supplied zone is not a Zone.
 )doc");
 }
 

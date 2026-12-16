@@ -23,6 +23,8 @@ pytestmark = pytest.mark.doc
 @pytest.mark.doc_example(target="noder._cgns.Base.assert_fields_size_coherency")
 @pytest.mark.doc_example(target="noder._cgns.Base.remove_empty_zones")
 @pytest.mark.doc_example(target="noder._cgns.Base.update_dimensions_from_zones")
+@pytest.mark.doc_example(target="noder._cgns.new_base")
+@pytest.mark.doc_example(target="noder._cgns.new_zone_from_arrays")
 def test_base_methods():
     # docs:start base_methods
     import numpy as np
@@ -284,3 +286,30 @@ def test_zone_resize_vertex_arrays():
     assert zone.field("Strength").shape == (5,)
     zone.assert_fields_size_coherency()
     # docs:end zone_resize_vertex_arrays
+
+
+@pytest.mark.doc_example(target="noder.cgns.add")
+@pytest.mark.doc_example(target="noder.cgns.merge")
+def test_cgns_add_and_merge_helpers():
+    # docs:start cgns_add_and_merge_helpers
+    import numpy as np
+
+    from noder import add, merge, new_node, new_zone_from_arrays
+
+    coordinates = np.asfortranarray(np.arange(3.0))
+    zone_a = new_zone_from_arrays("ZoneA", ["x"], [coordinates])
+    zone_b = new_zone_from_arrays("ZoneB", ["x"], [coordinates])
+    tree = add(zone_a, SecondBase=[zone_b])
+    assert tree.base_names() == ["Base", "SecondBase"]
+    assert [zone.name() for zone in tree.zones()] == ["ZoneA", "ZoneB"]
+
+    left = new_node("Settings", "UserDefinedData_t")
+    new_node("Solver", "Descriptor_t", "Euler", parent=left)
+    right = new_node("Settings", "UserDefinedData_t")
+    new_node("Mesh", "Descriptor_t", "Structured", parent=right)
+    combined = merge([left, right])
+
+    assert combined is not left
+    assert set(combined.get_children_names()) == {"Solver", "Mesh"}
+    assert left.get_children_names() == ["Solver"]
+    # docs:end cgns_add_and_merge_helpers
