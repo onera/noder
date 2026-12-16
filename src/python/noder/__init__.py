@@ -68,7 +68,24 @@ registerDefaultFactory()
 
 
 def zeros(shape, order="C", dtype="double"):
-    """Create a zero-filled Array; see :func:`noder.core.factory.zeros`."""
+    """Create a zero-filled Array.
+
+    Parameters
+    ----------
+    shape : sequence[int]
+        Length of each array dimension. An empty sequence creates a scalar.
+    order : str, optional
+        Memory layout, ``"C"`` (row-major) or ``"F"`` (Fortran/column-major).
+        Defaults to ``"C"``.
+    dtype : str, optional
+        Output scalar type, such as ``"int32"``, ``"float"`` (float32), or
+        ``"double"`` (float64). Defaults to ``"double"``.
+
+    Returns
+    -------
+    Array
+        Zero-filled Array with the requested shape, dtype, and layout.
+    """
     return factory.zeros(shape, dtype=dtype, order=order)
 
 
