@@ -69,8 +69,9 @@ def test_tutorial_cgns_constructors():
     from noder import new_base, new_tree, new_zone_from_arrays, new_zone_from_dict
 
     x, y = np.meshgrid(np.arange(3.0), np.arange(2.0), indexing="ij")
-    z = np.zeros_like(x)
-    pressure = x + y
+    x, y = np.asfortranarray(x), np.asfortranarray(y)
+    z = np.zeros_like(x, order="F")
+    pressure = np.asfortranarray(x + y)
     array_names = ["x", "y", "z", "Pressure"]
     arrays = [x, y, z, pressure]
 
@@ -172,10 +173,12 @@ def test_tutorial_cgns_hdf5_round_trip():
     from tempfile import TemporaryDirectory
 
     x, y = np.meshgrid(np.arange(3.0), np.arange(2.0), indexing="ij")
+    x, y = np.asfortranarray(x), np.asfortranarray(y)
+    pressure = np.asfortranarray(x + y)
     zone = new_zone_from_arrays(
         "Wing",
         ["x", "y", "Pressure"],
-        [x, y, x + y],
+        [x, y, pressure],
     )
     tree = new_tree(AeroBase=[zone])
     new_node(
@@ -208,10 +211,12 @@ def test_tutorial_cgns_python_interoperability():
     from noder import new_tree, new_zone_from_arrays
 
     x, y = np.meshgrid(np.arange(3.0), np.arange(2.0), indexing="ij")
+    x, y = np.asfortranarray(x), np.asfortranarray(y)
+    pressure = np.asfortranarray(x + y)
     zone = new_zone_from_arrays(
         "Wing",
         ["x", "y", "Pressure"],
-        [x, y, x + y],
+        [x, y, pressure],
     )
     tree = new_tree(MainBase=[zone])
 

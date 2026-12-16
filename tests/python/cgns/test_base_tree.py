@@ -189,8 +189,10 @@ def test_cgns_helpers_are_exported_from_package_root():
 
 def test_new_zone_from_arrays_and_dict():
     x, y = np.meshgrid(np.arange(3.0), np.arange(2.0), indexing="ij")
-    z = np.zeros_like(x)
-    pressure = x + y
+    x, y = np.asfortranarray(x), np.asfortranarray(y)
+    z = np.zeros_like(x, order="F")
+    pressure = np.asfortranarray(x + y)
+    assert all(array.flags.f_contiguous for array in (x, y, z, pressure))
 
     zone = new_zone_from_arrays("Block", ["x", "y", "z", "Pressure"], [x, y, z, pressure])
     assert isinstance(zone, Zone)

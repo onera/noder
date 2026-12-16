@@ -26,6 +26,7 @@ def test_read_cgns_file():
     import noder.core.io as io
 
     x, y = np.meshgrid(np.arange(3.0), np.arange(2.0), indexing="ij")
+    x, y = np.asfortranarray(x), np.asfortranarray(y)
     zone = noder.new_zone_from_arrays("Wing", ["x", "y"], [x, y])
     tree = noder.new_tree(AeroBase=[zone])
     noder.new_node(

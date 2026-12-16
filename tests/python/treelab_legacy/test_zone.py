@@ -6,9 +6,13 @@ import pytest
 from . import legacy_cgns as cgns
 
 def get_cart():
-    x, y, z = np.meshgrid( np.linspace(0,1,3),
-                           np.linspace(0,1,3),
-                           np.linspace(0,1,3), indexing='ij')
+    x, y, z = np.meshgrid(
+        np.linspace(0,1,3),
+        np.linspace(0,1,3),
+        np.linspace(0,1,3),
+        indexing='ij',
+    )
+    x, y, z = np.asfortranarray(x), np.asfortranarray(y), np.asfortranarray(z)
     cart = cgns.newZoneFromArrays( 'block', ['x','y','z'],
                                             [ x,  y,  z ])
     return cart

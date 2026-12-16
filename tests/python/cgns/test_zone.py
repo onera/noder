@@ -12,6 +12,7 @@ def make_cart():
         np.linspace(0.0, 1.0, 3),
         indexing="ij",
     )
+    x, y, z = np.asfortranarray(x), np.asfortranarray(y), np.asfortranarray(z)
 
     zone = Zone("block")
     coordinates = Node("GridCoordinates", "GridCoordinates_t")

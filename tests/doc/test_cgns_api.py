@@ -29,7 +29,10 @@ def test_base_methods():
 
     from noder import new_base, new_zone_from_arrays
 
-    x, y, z = np.meshgrid(np.arange(3.0), np.arange(3.0), np.arange(3.0), indexing="ij")
+    x, y, z = np.meshgrid(
+        np.arange(3.0), np.arange(3.0), np.arange(3.0), indexing="ij"
+    )
+    x, y, z = np.asfortranarray(x), np.asfortranarray(y), np.asfortranarray(z)
     zone = new_zone_from_arrays("Block", ["x", "y", "z"], [x, y, z])
     base = new_base("Base", [zone])
 
@@ -83,7 +86,10 @@ def test_tree_methods():
 
     from noder import new_base, new_tree, new_zone_from_arrays
 
-    x, y, z = np.meshgrid(np.arange(3.0), np.arange(3.0), np.arange(3.0), indexing="ij")
+    x, y, z = np.meshgrid(
+        np.arange(3.0), np.arange(3.0), np.arange(3.0), indexing="ij"
+    )
+    x, y, z = np.asfortranarray(x), np.asfortranarray(y), np.asfortranarray(z)
     zone_a = new_zone_from_arrays("ZoneA", ["x", "y", "z"], [x, y, z])
     zone_b = new_zone_from_arrays("ZoneB", ["x", "y", "z"], [x, y, z])
     base_b = new_base("BaseB", [zone_b])
@@ -134,7 +140,10 @@ def test_zone_geometry_methods():
 
     from noder import Zone, new_zone_from_arrays
 
-    x, y, z = np.meshgrid(np.arange(3.0), np.arange(3.0), np.arange(3.0), indexing="ij")
+    x, y, z = np.meshgrid(
+        np.arange(3.0), np.arange(3.0), np.arange(3.0), indexing="ij"
+    )
+    x, y, z = np.asfortranarray(x), np.asfortranarray(y), np.asfortranarray(z)
     zone = new_zone_from_arrays("Block", ["x", "y", "z"], [x, y, z])
 
     assert zone.is_structured()
@@ -172,7 +181,10 @@ def test_zone_coordinate_methods():
 
     from noder import new_zone_from_arrays
 
-    x, y, z = np.meshgrid(np.arange(3.0), np.arange(3.0), np.arange(3.0), indexing="ij")
+    x, y, z = np.meshgrid(
+        np.arange(3.0), np.arange(3.0), np.arange(3.0), indexing="ij"
+    )
+    x, y, z = np.asfortranarray(x), np.asfortranarray(y), np.asfortranarray(z)
     zone = new_zone_from_arrays("Block", ["x", "y", "z"], [x, y, z])
 
     assert len(zone.xyz()) == 3
@@ -201,7 +213,10 @@ def test_zone_field_methods():
 
     from noder import new_zone_from_arrays
 
-    x, y, z = np.meshgrid(np.arange(3.0), np.arange(3.0), np.arange(3.0), indexing="ij")
+    x, y, z = np.meshgrid(
+        np.arange(3.0), np.arange(3.0), np.arange(3.0), indexing="ij"
+    )
+    x, y, z = np.asfortranarray(x), np.asfortranarray(y), np.asfortranarray(z)
     zone = new_zone_from_arrays("Block", ["x", "y", "z"], [x, y, z])
 
     pressure, temperature = zone.new_fields(["Pressure", "Temperature"])
@@ -235,7 +250,10 @@ def test_zone_boundary_methods():
 
     from noder import new_zone_from_arrays
 
-    x, y, z = np.meshgrid(np.arange(3.0), np.arange(3.0), np.arange(3.0), indexing="ij")
+    x, y, z = np.meshgrid(
+        np.arange(3.0), np.arange(3.0), np.arange(3.0), indexing="ij"
+    )
+    x, y, z = np.asfortranarray(x), np.asfortranarray(y), np.asfortranarray(z)
     zone = new_zone_from_arrays("Block", ["x", "y", "z"], [x, y, z])
 
     boundaries = zone.boundaries()
