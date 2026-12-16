@@ -42,9 +42,9 @@ step : float, optional
     Distance between values. Defaults to ``1.0``; it must be nonzero and point
     from ``start`` toward ``stop``.
 dtype : str, optional
-    Output type: signed or unsigned integer name (for example ``"int32"``),
-    ``"float"`` (float32), or ``"double"`` (float64). Defaults to
-    ``"double"``.
+    Output scalar type, such as ``"int32"``, ``"float"`` (float32), or
+    ``"double"`` (float64). Defaults to ``"double"``. See
+    :ref:`factory-dtype-options` for all accepted names and operation support.
 
 Returns
 -------
@@ -92,8 +92,9 @@ num : int
 endpoint : bool, optional
     Include ``stop`` as the final point when true. Defaults to ``True``.
 dtype : str, optional
-    Output type, either ``"float"`` (float32) or ``"double"`` (float64).
-    Defaults to ``"double"``.
+    Output floating-point type: ``"float"`` (float32) or ``"double"``
+    (float64). Defaults to ``"double"``. See :ref:`factory-dtype-options` for
+    all accepted names and operation support.
 
 Returns
 -------

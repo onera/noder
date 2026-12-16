@@ -79,7 +79,8 @@ def zeros(shape, order="C", dtype="double"):
         Defaults to ``"C"``.
     dtype : str, optional
         Output scalar type, such as ``"int32"``, ``"float"`` (float32), or
-        ``"double"`` (float64). Defaults to ``"double"``.
+        ``"double"`` (float64). Defaults to ``"double"``. See
+        :ref:`factory-dtype-options` for all accepted names and operation support.
 
     Returns
     -------

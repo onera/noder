@@ -38,9 +38,9 @@ shape : sequence[int]
 fill_value : scalar
     Value used to initialize every element. It must be convertible to ``dtype``.
 dtype : str, optional
-    Output type: ``"bool"``, signed or unsigned integer name (for example
-    ``"int32"``), ``"float"`` (float32), or ``"double"`` (float64). Defaults
-    to ``"double"``.
+    Output scalar type, such as ``"int32"``, ``"float"`` (float32), or
+    ``"double"`` (float64). Defaults to ``"double"``. See
+    :ref:`factory-dtype-options` for all accepted names and operation support.
 order : str, optional
     Memory layout, ``"C"`` (row-major) or ``"F"`` (Fortran/column-major).
     Defaults to ``"C"``.
@@ -82,9 +82,9 @@ Parameters
 shape : sequence[int]
     Length of each array dimension. An empty sequence creates a scalar.
 dtype : str, optional
-    Output type: ``"bool"``, signed or unsigned integer name (for example
-    ``"int32"``), ``"float"`` (float32), or ``"double"`` (float64). Defaults
-    to ``"double"``.
+    Output scalar type, such as ``"int32"``, ``"float"`` (float32), or
+    ``"double"`` (float64). Defaults to ``"double"``. See
+    :ref:`factory-dtype-options` for all accepted names and operation support.
 order : str, optional
     Memory layout, ``"C"`` (row-major) or ``"F"`` (Fortran/column-major).
     Defaults to ``"C"``.
@@ -123,8 +123,9 @@ Parameters
 shape : sequence[int]
     Length of each array dimension.
 dtype : str, optional
-    Scalar type whose item size determines the byte strides. Defaults to
-    ``"double"``.
+    Scalar type used to determine the item size in bytes, such as
+    ``"int32"`` or ``"double"``. Defaults to ``"double"``. See
+    :ref:`factory-dtype-options` for all accepted names and operation support.
 
 Returns
 -------
@@ -154,8 +155,9 @@ Parameters
 shape : sequence[int]
     Length of each array dimension.
 dtype : str, optional
-    Scalar type whose item size determines the byte strides. Defaults to
-    ``"double"``.
+    Scalar type used to determine the item size in bytes, such as
+    ``"int32"`` or ``"double"``. Defaults to ``"double"``. See
+    :ref:`factory-dtype-options` for all accepted names and operation support.
 
 Returns
 -------
@@ -187,9 +189,9 @@ Parameters
 shape : sequence[int]
     Length of each array dimension. An empty sequence creates a scalar.
 dtype : str, optional
-    Output type: ``"bool"``, signed or unsigned integer name (for example
-    ``"int32"``), ``"float"`` (float32), or ``"double"`` (float64). Defaults
-    to ``"double"``.
+    Output scalar type, such as ``"int32"``, ``"float"`` (float32), or
+    ``"double"`` (float64). Defaults to ``"double"``. See
+    :ref:`factory-dtype-options` for all accepted names and operation support.
 order : str, optional
     Memory layout, ``"C"`` (row-major) or ``"F"`` (Fortran/column-major).
     Defaults to ``"C"``.
@@ -225,9 +227,9 @@ Parameters
 shape : sequence[int]
     Length of each array dimension. An empty sequence creates a scalar.
 dtype : str, optional
-    Output type: ``"bool"``, signed or unsigned integer name (for example
-    ``"int32"``), ``"float"`` (float32), or ``"double"`` (float64). Defaults
-    to ``"double"``.
+    Output scalar type, such as ``"int32"``, ``"float"`` (float32), or
+    ``"double"`` (float64). Defaults to ``"double"``. See
+    :ref:`factory-dtype-options` for all accepted names and operation support.
 order : str, optional
     Memory layout, ``"C"`` (row-major) or ``"F"`` (Fortran/column-major).
     Defaults to ``"C"``.
