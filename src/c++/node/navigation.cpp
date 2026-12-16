@@ -2,7 +2,6 @@
 #include "node/node.hpp"
 #include "node/predicate_explorer.hpp"
 
-#include <type_traits>
 #include <utility>
 
 namespace {
@@ -123,13 +122,13 @@ bool matchesScalarData(const Node& node, const T& expected) {
     return data.isScalar() && data == expected;
 }
 
+bool matchesDataFilter(const Node& node, const std::string& expected) {
+    return expected.empty() || matchesStringData(node, expected);
+}
+
 template <typename T>
 bool matchesDataFilter(const Node& node, const T& expected) {
-    if constexpr (std::is_same_v<std::decay_t<T>, std::string>) {
-        return expected.empty() || matchesStringData(node, expected);
-    } else {
-        return matchesScalarData(node, expected);
-    }
+    return matchesScalarData(node, expected);
 }
 
 template <typename T>
