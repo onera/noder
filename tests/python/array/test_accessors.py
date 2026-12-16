@@ -5,16 +5,14 @@ import noder.array.data_types as dtypes
 
 @pytest.mark.parametrize("dtype", dtypes.scalar_types)
 def test_scalar_slicing_produces_scalar(dtype):
-    matrix_builder = getattr(factory,f"zeros_{dtype}")
-    array = matrix_builder([2],'C')
+    array = factory.zeros([2], dtype=dtype, order="C")
     item = array[0]
     assert item.isScalar()
 
 
 @pytest.mark.parametrize("dtype", dtypes.floating_and_integral_types)
 def test_scalar_slicing_does_not_make_copy(dtype):
-    matrix_builder = getattr(factory,f"zeros_{dtype}")
-    array = matrix_builder([2],'C')
+    array = factory.zeros([2], dtype=dtype, order="C")
     
     newValue = 1
     item_no_copy = array[0:1] # BEWARE does not make copy (same behavior as numpy)
@@ -40,7 +38,7 @@ def test_get_item_at_index(dtype):
     assert array[0].getPyArray() != first_item # BEWARE as opposed to C++, in Python a copy is made
 
 def test_get_flat_index_order_c():
-    array = factory.empty_int8((2,3,4),'C')
+    array = factory.empty((2, 3, 4), dtype="int8", order="C")
     flat_index_23 = array.getFlatIndex((1,2,3))
     assert flat_index_23 == 23
 
@@ -48,7 +46,7 @@ def test_get_flat_index_order_c():
     assert flat_index_6 == 6
 
 def test_get_flat_index_order_f():
-    array = factory.empty_int8((2,3,4),'F')
+    array = factory.empty((2, 3, 4), dtype="int8", order="F")
     flat_index_23 = array.getFlatIndex((1,2,3))
     assert flat_index_23 == 23
 

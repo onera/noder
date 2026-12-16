@@ -2,7 +2,7 @@
 # define ARRAY_FACTORY_MATRICES_PYBIND_HPP
 
 # include <pybind11/pybind11.h>
-# include "utils/template_binder.hpp"
+# include "utils/template_dispatcher.hpp"
 # include "array/factory/matrices.hpp"
 
 
@@ -11,90 +11,231 @@ using namespace arrayfactory;
 
 void bindFactoryOfMatricesArrays(py::module_ &m) {
 
-    utils::bindForScalarTypes(m, "full", 
-        []<typename T>(utils::TypeTag<T>) { return &full<T>; },
+    m.def("full", [](
+        const std::vector<size_t>& shape,
+        py::object fillValue,
+        const std::string& dtype,
+        const char order) {
+            return utils::dispatchByTypeName(
+                dtype,
+                utils::ScalarTypes{},
+                [&](auto typeTag) {
+                    using T = typename decltype(typeTag)::type;
+                    return full<T>(shape, fillValue.cast<T>(), order);
+                });
+        },
         py::arg("shape"),
         py::arg("fill_value"),
+        py::arg("dtype") = "double",
         py::arg("order") = 'C',
         R"doc(
-Allocate an Array of ``shape`` filled with ``fill_value``.
+Allocate a numeric Array filled with one value.
+
+Parameters
+----------
+shape : sequence[int]
+    Length of each array dimension. An empty sequence creates a scalar.
+fill_value : scalar
+    Value used to initialize every element. It must be convertible to ``dtype``.
+dtype : str, optional
+    Output type: ``"bool"``, signed or unsigned integer name (for example
+    ``"int32"``), ``"float"`` (float32), or ``"double"`` (float64). Defaults
+    to ``"double"``.
+order : str, optional
+    Memory layout, ``"C"`` (row-major) or ``"F"`` (Fortran/column-major).
+    Defaults to ``"C"``.
 
 Returns
 -------
 Array
-    Allocated numeric array.
+    Initialized array with the requested shape, dtype, and memory order.
+
+Raises
+------
+ValueError
+    If ``dtype`` or ``order`` is unsupported, or ``fill_value`` cannot be
+    converted to the requested type.
 
 )doc"
     );
 
-    utils::bindForScalarTypes(m, "empty", 
-        []<typename T>(utils::TypeTag<T>) { return &empty<T>; },
+    m.def("empty", [](
+        const std::vector<size_t>& shape,
+        const std::string& dtype,
+        const char order) {
+            return utils::dispatchByTypeName(
+                dtype,
+                utils::ScalarTypes{},
+                [&](auto typeTag) {
+                    using T = typename decltype(typeTag)::type;
+                    return empty<T>(shape, order);
+                });
+        },
         py::arg("shape"),
+        py::arg("dtype") = "double",
         py::arg("order") = 'C',
         R"doc(
-Allocate an uninitialized Array of ``shape``.
+Allocate an uninitialized numeric Array.
+
+Parameters
+----------
+shape : sequence[int]
+    Length of each array dimension. An empty sequence creates a scalar.
+dtype : str, optional
+    Output type: ``"bool"``, signed or unsigned integer name (for example
+    ``"int32"``), ``"float"`` (float32), or ``"double"`` (float64). Defaults
+    to ``"double"``.
+order : str, optional
+    Memory layout, ``"C"`` (row-major) or ``"F"`` (Fortran/column-major).
+    Defaults to ``"C"``.
 
 Returns
 -------
 Array
-    Allocated array with unspecified initial content.
+    Array whose values are uninitialized and must be assigned before reading.
+
+Raises
+------
+ValueError
+    If ``dtype`` or ``order`` is unsupported.
 
 )doc"
     );
 
-    utils::bindForScalarTypes(m, "computeStridesInOrderC",
-        []<typename T>(utils::TypeTag<T>) { return &computeStridesInOrderC<T>; },
+    m.def("compute_strides_in_order_c", [](
+        const std::vector<size_t>& shape,
+        const std::string& dtype) {
+            return utils::dispatchByTypeName(
+                dtype,
+                utils::ScalarTypes{},
+                [&](auto typeTag) {
+                    using T = typename decltype(typeTag)::type;
+                    return computeStridesInOrderC<T>(shape);
+                });
+        },
         py::arg("shape"),
+        py::arg("dtype") = "double",
         R"doc(
-Compute C-order byte strides for a given ``shape``.
+Compute C-order byte strides for a shape and dtype.
+
+Parameters
+----------
+shape : sequence[int]
+    Length of each array dimension.
+dtype : str, optional
+    Scalar type whose item size determines the byte strides. Defaults to
+    ``"double"``.
 
 Returns
 -------
 list[int]
-    Strides in bytes.
+    Strides in bytes, one per dimension.
 )doc"
     );
-    utils::bindForScalarTypes(m, "computeStridesInOrderF",
-        []<typename T>(utils::TypeTag<T>) { return &computeStridesInOrderF<T>; },
+
+    m.def("compute_strides_in_order_f", [](
+        const std::vector<size_t>& shape,
+        const std::string& dtype) {
+            return utils::dispatchByTypeName(
+                dtype,
+                utils::ScalarTypes{},
+                [&](auto typeTag) {
+                    using T = typename decltype(typeTag)::type;
+                    return computeStridesInOrderF<T>(shape);
+                });
+        },
         py::arg("shape"),
+        py::arg("dtype") = "double",
         R"doc(
-Compute Fortran-order byte strides for a given ``shape``.
+Compute Fortran-order byte strides for a shape and dtype.
+
+Parameters
+----------
+shape : sequence[int]
+    Length of each array dimension.
+dtype : str, optional
+    Scalar type whose item size determines the byte strides. Defaults to
+    ``"double"``.
 
 Returns
 -------
 list[int]
-    Strides in bytes.
+    Strides in bytes, one per dimension.
 )doc"
     );
 
-    utils::bindForScalarTypes(m, "zeros",
-        []<typename T>(utils::TypeTag<T>) { return &zeros<T>; }
-        ,
+    m.def("zeros", [](
+        const std::vector<size_t>& shape,
+        const std::string& dtype,
+        const char order) {
+            return utils::dispatchByTypeName(
+                dtype,
+                utils::ScalarTypes{},
+                [&](auto typeTag) {
+                    using T = typename decltype(typeTag)::type;
+                    return zeros<T>(shape, order);
+                });
+        },
         py::arg("shape"),
+        py::arg("dtype") = "double",
         py::arg("order") = 'C',
         R"doc(
-Allocate a zero-initialized Array.
+Allocate a zero-initialized numeric Array.
+
+Parameters
+----------
+shape : sequence[int]
+    Length of each array dimension. An empty sequence creates a scalar.
+dtype : str, optional
+    Output type: ``"bool"``, signed or unsigned integer name (for example
+    ``"int32"``), ``"float"`` (float32), or ``"double"`` (float64). Defaults
+    to ``"double"``.
+order : str, optional
+    Memory layout, ``"C"`` (row-major) or ``"F"`` (Fortran/column-major).
+    Defaults to ``"C"``.
 
 Returns
 -------
 Array
-    Array filled with zeros.
+    Array of zeros with the requested shape, dtype, and memory order.
 
 )doc"
     );
 
-    utils::bindForScalarTypes(m, "ones",
-        []<typename T>(utils::TypeTag<T>) { return &ones<T>; }
-        ,
+    m.def("ones", [](
+        const std::vector<size_t>& shape,
+        const std::string& dtype,
+        const char order) {
+            return utils::dispatchByTypeName(
+                dtype,
+                utils::ScalarTypes{},
+                [&](auto typeTag) {
+                    using T = typename decltype(typeTag)::type;
+                    return ones<T>(shape, order);
+                });
+        },
         py::arg("shape"),
+        py::arg("dtype") = "double",
         py::arg("order") = 'C',
         R"doc(
-Allocate a one-initialized Array.
+Allocate a numeric Array filled with ones.
+
+Parameters
+----------
+shape : sequence[int]
+    Length of each array dimension. An empty sequence creates a scalar.
+dtype : str, optional
+    Output type: ``"bool"``, signed or unsigned integer name (for example
+    ``"int32"``), ``"float"`` (float32), or ``"double"`` (float64). Defaults
+    to ``"double"``.
+order : str, optional
+    Memory layout, ``"C"`` (row-major) or ``"F"`` (Fortran/column-major).
+    Defaults to ``"C"``.
 
 Returns
 -------
 Array
-    Array filled with ones.
+    Array of ones with the requested shape, dtype, and memory order.
 
 )doc"
     );

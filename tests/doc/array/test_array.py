@@ -143,7 +143,7 @@ def test_array_is_contiguous():
     # docs:start array_is_contiguous
     from noder.core import factory
 
-    array = factory.zeros_int32([2, 3], "C")
+    array = factory.zeros([2, 3], dtype="int32", order="C")
     assert array.is_contiguous()
     assert array.is_contiguous_in_style_c()
     # docs:end array_is_contiguous
@@ -155,7 +155,7 @@ def test_array_is_contiguous_fortran():
     # docs:start array_is_contiguous_fortran
     from noder.core import factory
 
-    array = factory.zeros_int32([2, 3], "F")
+    array = factory.zeros([2, 3], dtype="int32", order="F")
     assert array.is_contiguous()
     assert array.is_contiguous_in_style_fortran()
     # docs:end array_is_contiguous_fortran

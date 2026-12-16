@@ -22,7 +22,7 @@ def test_constructorAnotherArray():
     array = Array(other)
 
 def test_getArrayProperties():
-    array = factory.zeros_int8([3,3], 'C')
+    array = factory.zeros([3, 3], dtype="int8", order="C")
     
     assert array.dimensions() == 2
     assert array.size() == 9
@@ -75,7 +75,7 @@ def test_arrayEmptyHasStringFalse():
     assert not array.hasString()
 
 def test_arrayWithNumbersHasStringFalse():
-    array = factory.uniformFromStep_int8(0.0,5.0,1.0)
+    array = factory.uniform_from_step(0.0, 5.0, 1.0, dtype="int8")
     assert not array.hasString()
 
 def test_isNone():
@@ -83,7 +83,7 @@ def test_isNone():
     assert array.isNone()
 
 def test_arrayWithNumbersIsNotNone():
-    array = factory.zeros_int8((2,),'C')
+    array = factory.zeros((2,), dtype="int8", order="C")
     assert not array.isNone()
 
 def test_arrayWithStringIsNotNone():
@@ -91,7 +91,7 @@ def test_arrayWithStringIsNotNone():
     assert not array.isNone()
 
 def test_arrayWithNumberOfSizeZeroIsNone():
-    array = factory.zeros_int8((0,),'C')
+    array = factory.zeros((0,), dtype="int8", order="C")
     assert array.isNone()
 
 @pytest.mark.parametrize("dtype", dtypes.scalar_types)
@@ -100,11 +100,10 @@ def test_isScalar(dtype):
     nullArray = Array()
     assert not nullArray.isScalar()
 
-    zeros_builder = getattr(factory,f"zeros_{dtype}")
-    zeroSizeArray = zeros_builder([0],'C')
+    zeroSizeArray = factory.zeros([0], dtype=dtype, order="C")
     assert not zeroSizeArray.isScalar()
 
-    scalarArray = zeros_builder([1],'C')
+    scalarArray = factory.zeros([1], dtype=dtype, order="C")
     assert scalarArray.isScalar()
 
     directBooleanArray = Array(True)
@@ -116,10 +115,10 @@ def test_isScalar(dtype):
     directFloatArray = Array(3.14159)
     assert directFloatArray.isScalar()
 
-    vectorArray = zeros_builder([2],'C')
+    vectorArray = factory.zeros([2], dtype=dtype, order="C")
     assert not vectorArray.isScalar()
 
-    matrixArray = zeros_builder([3,3],'C')
+    matrixArray = factory.zeros([3, 3], dtype=dtype, order="C")
     assert not matrixArray.isScalar()
 
 def test_isScalar_string():
@@ -131,8 +130,7 @@ def test_isScalar_string():
 @pytest.mark.parametrize("order", ['C','F'])
 @pytest.mark.parametrize("dims", range(1,4))
 def test_contiguity(dtype, order, dims):
-    zeros_builder = getattr(factory,f"zeros_{dtype}")
-    array = zeros_builder([3]*dims,order)
+    array = factory.zeros([3] * dims, dtype=dtype, order=order)
     
     if dims < 2:
         assert array.isContiguousInStyleC()
@@ -150,7 +148,7 @@ def test_contiguity(dtype, order, dims):
         assert array.isContiguous()
 
 def test_nonContiguous():
-    array = factory.zeros_int8((3,3), 'C')
+    array = factory.zeros((3, 3), dtype="int8", order="C")
     non_contiguous_pyarray = array.getPyArray()[1:3,1:3]
     subarray = Array(non_contiguous_pyarray)
     assert not subarray.isContiguous()

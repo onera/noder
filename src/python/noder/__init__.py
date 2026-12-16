@@ -67,14 +67,9 @@ except ImportError:
 registerDefaultFactory()
 
 
-def zeros(*args, **kwargs):
-    kwargs.setdefault("dtype", "double")
-    builder = getattr(factory, f"zeros_{kwargs['dtype']}")
-    kwargs.pop("dtype")
-    return builder(*args, **kwargs)
-
-
-factory.zeros = zeros
+def zeros(shape, order="C", dtype="double"):
+    """Create a zero-filled Array; see :func:`noder.core.factory.zeros`."""
+    return factory.zeros(shape, dtype=dtype, order=order)
 
 
 def read_from_path(filename, path, order="F", safe_mode=False, strict_types=True):

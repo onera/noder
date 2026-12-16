@@ -9,15 +9,15 @@ using namespace arrayfactory;
 void bindFactoryOfArraysFromStrings(py::module_ &m) {
 
     m.def(
-        "arrayFromString",
+        "array_from_string",
         &arrayFromString,
-        py::arg("string"),
+        py::arg("text"),
         R"doc(
 Convert UTF-8 text into a string-backed :py:class:`noder.core.Array`.
 
 Parameters
 ----------
-string : str
+text : str
     Input UTF-8 text.
 
 Returns
@@ -28,15 +28,15 @@ Array
 )doc");
 
     m.def(
-        "arrayFromUnicodeString",
+        "array_from_unicode_string",
         &arrayFromUnicodeString,
-        py::arg("string"),
+        py::arg("text"),
         R"doc(
 Convert text into a Unicode (``U`` dtype) :py:class:`noder.core.Array`.
 
 Parameters
 ----------
-string : str
+text : str
     Input text.
 
 Returns
