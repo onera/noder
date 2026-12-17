@@ -67,11 +67,13 @@ def test_read_node_at_path():
         filename = Path(temporary_directory) / "values.cgns"
         root.write(str(filename))
         numbers = noder.read_from_path(filename, "root/Numbers")
+        assert numbers is not None
+        assert numbers.name() == "Numbers"
+        assert numbers.parent() is None
+        values = numbers.numpy().copy()
+        del numbers
 
-    assert numbers is not None
-    assert numbers.name() == "Numbers"
-    assert numbers.parent() is None
-    np.testing.assert_array_equal(numbers.numpy(), [3, 5, 8])
+    np.testing.assert_array_equal(values, [3, 5, 8])
     # docs:end read_node_at_path
 
 
