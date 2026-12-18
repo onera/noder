@@ -1,9 +1,12 @@
+import importlib
+import re
+
 import numpy as np
 import pytest
-import importlib
 
-from noder.core import Array, Node, pyCGNSToNode, nodeToPyCGNS
-from noder.cgns import Zone
+from noder.cgns import Zone, new_tree, new_zone_from_dict
+from noder.core import Array, Node, new_node, nodeToPyCGNS, pyCGNSToNode
+
 
 def make_cart():
     x, y, z = np.meshgrid(
@@ -151,6 +154,110 @@ def test_fields_and_field():
 
     with pytest.raises(RuntimeError):
         zone.fields("a", container="MissingContainer", behavior_if_not_found="raise")
+
+
+def test_equation_creates_and_updates_field_with_numpy():
+    zone = new_zone_from_dict("Block", {
+        "ForceX": np.array([3, 0]),
+        "ForceY": np.array([4, 0]),
+        "ForceZ": np.array([0, 12]),
+    })
+
+    zone.equation("Magnitude = np.sqrt({ForceX}**2 + {ForceY}**2 + {ForceZ}**2)")
+
+    solution = zone.pick().child_by_name("FlowSolution")
+    magnitude = solution.pick().child_by_name("Magnitude")
+    assert magnitude.type() == "DataArray_t"
+    np.testing.assert_array_equal(magnitude.numpy(), [5.0, 12.0])
+
+    zone.equation("Magnitude = {Magnitude} * 2")
+
+    assert solution.pick().child_by_name("Magnitude") is magnitude
+    np.testing.assert_array_equal(magnitude.numpy(), [10.0, 24.0])
+
+
+def test_equation_uses_named_container():
+    zone = make_cart()
+    zone.new_fields({"Pressure": 1})
+    zone.new_fields({"Pressure": 2}, container="FlowSolution#Centers")
+
+    zone.equation("Shifted = {Pressure} + 3", container="FlowSolution#Centers")
+
+    np.testing.assert_array_equal(
+        zone.field("Shifted", container="FlowSolution#Centers"), np.full((2, 2, 2), 5)
+    )
+    assert zone.field("Shifted", behavior_if_not_found="pass") is None
+
+
+@pytest.mark.parametrize(
+    "name", ["MissingField", "OtherContainerField", "NestedField", "GridLocation"]
+)
+def test_equation_requires_direct_solution_fields(name):
+    zone = make_particles()
+    tree = new_tree(Base=zone)
+    zone.new_fields("OtherContainerField", container="OtherSolution")
+    solution = zone.pick().child_by_name("FlowSolution")
+    nested = new_node("Nested", "UserDefinedData_t", parent=solution)
+    new_node("NestedField", "DataArray_t", np.ones(3), parent=nested)
+    expression = f"Result = {{{name}}} + 1"
+
+    with pytest.raises(KeyError) as error:
+        zone.equation(expression)
+
+    message = str(error.value)
+    assert expression in message
+    assert f"field {name!r}" in message
+    assert tree.zones()[0].path() in message
+    assert solution.pick().child_by_name("Result") is None
+
+
+def test_equation_accepts_coordinates_for_vertex_fields():
+    zone = make_particles()
+
+    zone.equation("Scaled = {StrengthX} * {CoordinateX}")
+    zone.equation("Offset = {CoordinateY} + 1")
+
+    np.testing.assert_array_equal(zone.field("Scaled"), [0, 20, 60])
+    np.testing.assert_array_equal(zone.field("Offset"), [4, 5, 6])
+
+
+@pytest.mark.parametrize("location", [None, "CellCenter"])
+def test_equation_accepts_equal_size_coordinates(location):
+    zone = make_cart()
+    solution = new_node("FlowSolution", "FlowSolution_t", parent=zone)
+    if location is not None:
+        new_node("GridLocation", "GridLocation_t", location, parent=solution)
+    new_node("ForceX", "DataArray_t", np.full(27, 2.0), parent=solution)
+
+    zone.equation("Scaled = {ForceX} * {CoordinateX}")
+
+    np.testing.assert_array_equal(zone.field("Scaled"), 2 * zone.x().ravel(order="F"))
+
+
+def test_equation_rejects_coordinates_for_differently_sized_cell_fields():
+    zone = make_cart()
+    zone.new_fields("ForceX", container="FlowSolution#Centers")
+    expression = "Scaled = {ForceX} * {CoordinateX}"
+
+    with pytest.raises(KeyError, match=re.escape(expression)) as error:
+        zone.equation(expression, container="FlowSolution#Centers")
+
+    assert "field 'CoordinateX'" in str(error.value)
+    assert zone.path() in str(error.value)
+
+
+@pytest.mark.parametrize(("rhs", "error_type", "message"), [
+    ("np.sqrt(,)", SyntaxError, "invalid syntax"),
+    ("np.reshape({StrengthX}, (2, 2))", ValueError, "cannot reshape"),
+    ("np.add({StrengthX}, 1, out={StrengthX})", ValueError, "read-only"),
+])
+def test_equation_propagates_evaluation_errors(rhs, error_type, message):
+    zone = make_particles()
+
+    with pytest.raises(error_type, match=message):
+        zone.equation(f"StrengthX = {rhs}")
+
+    np.testing.assert_array_equal(zone.field("StrengthX"), [10, 20, 30])
 
 
 def test_xyz_and_all_fields():

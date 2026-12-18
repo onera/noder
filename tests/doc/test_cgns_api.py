@@ -238,6 +238,22 @@ def test_zone_field_methods():
     # docs:end zone_field_methods
 
 
+@pytest.mark.doc_example(target="noder._cgns.Zone.equation")
+def test_zone_equation():
+    # docs:start zone_equation
+    import numpy as np
+
+    from noder import new_zone_from_dict
+
+    zone = new_zone_from_dict("Line", {
+        "x": np.array([0.0, 1.0, 2.0]),
+        "ForceX": np.array([3.0, 5.0, 7.0]),
+    })
+    zone.equation("ScaledForce = {ForceX} * {CoordinateX}")
+    np.testing.assert_array_equal(zone.field("ScaledForce"), [0.0, 5.0, 14.0])
+    # docs:end zone_equation
+
+
 @pytest.mark.doc_example(target="noder._cgns.Zone.boundaries")
 @pytest.mark.doc_example(target="noder._cgns.Zone.boundary")
 @pytest.mark.doc_example(target="noder._cgns.Zone.imin")

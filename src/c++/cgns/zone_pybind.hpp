@@ -199,7 +199,7 @@ void bindZone(py::module_& m) {
 CGNS Zone helper built on top of :py:class:`noder.core.Node`.
 
 This class provides treelab-inspired field and geometry helpers.
-Not implemented on purpose: ``save`` and ``useEquation``.
+
 )doc")
         .def(
             py::init([](const std::string& name) {

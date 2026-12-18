@@ -32,7 +32,7 @@
  * - coordinate shortcuts
  * - shape inference and boundary extraction for structured zones
  *
- * Not implemented by design: save(), useEquation().
+
  */
 class ZONE_EXPORT Zone : public Node {
 protected:

@@ -5,9 +5,12 @@ CGNS-focused Python entry points.
 from __future__ import annotations
 
 import collections.abc
+import re
 
-from .core import Node
+import numpy as np
+
 from ._cgns import Base, Tree, Zone, new_base, new_zone_from_arrays
+from .core import Node, new_node
 
 __all__ = [
     "Base",
@@ -20,6 +23,95 @@ __all__ = [
     "new_zone_from_arrays",
     "new_zone_from_dict",
 ]
+
+
+def _equation(self: Zone, expression: str, container: str = "FlowSolution") -> None:
+    """Store the result of a trusted NumPy expression in a solution field.
+
+    Use ``Field = expression`` and refer to input fields as ``{Field}``.
+    NumPy is available as ``np``. Inputs come from the named flow solution,
+    with grid coordinates also available for Vertex or coordinate-sized fields.
+    """
+    target, separator, rhs = expression.partition("=")
+    target, rhs = target.strip(), rhs.strip()
+    if not separator or not target or not rhs or re.search(r"[/{}\r\n]", target):
+        raise ValueError(f"Expected 'Field = expression', got {expression!r}")
+
+    references: dict[str, None] = {}
+
+    def replace_reference(match: re.Match[str]) -> str:
+        name = match[1].strip()
+        references[name] = None
+        return f"_fields[{name!r}]"
+
+    rhs = re.sub(r"\{([^{}\n]+)\}", replace_reference, rhs)
+    code = compile(rhs, "<Zone.equation>", "eval")
+    solution = self.pick().child_by_name(container)
+    if solution is not None and solution.type() != "FlowSolution_t":
+        raise ValueError(f"Equation destination {solution.path()!r} must be a FlowSolution_t node")
+
+    fields: dict[str, np.ndarray] = {}
+    for name in references:
+        field = solution.pick().child_by_name(name) if solution is not None else None
+        if field is not None and field.type() == "DataArray_t":
+            values = field.numpy()
+            if values is None:
+                raise ValueError(f"Equation {expression!r} requires data at {field.path()!r}")
+            fields[name] = values
+
+    unresolved = [name for name in references if name not in fields]
+    if unresolved:
+        coordinates = self.pick().child_by_name("GridCoordinates")
+        sample = next(iter(fields.values()), None)
+        vertex = False
+        if solution is not None and coordinates is not None:
+            location = solution.pick().child_by_name("GridLocation")
+            vertex = (
+                location is not None
+                and location.data_is_string()
+                and location.data().extract_string() == "Vertex"
+            )
+            if sample is None and not vertex:
+                sample_field = solution.pick().child_by_type("DataArray_t")
+                if sample_field is not None:
+                    sample = sample_field.numpy()
+
+        for name in unresolved:
+            coordinate = coordinates.pick().child_by_name(name) if coordinates is not None else None
+            if coordinate is not None and coordinate.type() == "DataArray_t":
+                values = coordinate.numpy()
+                if values is not None:
+                    if sample is not None and values.size == sample.size:
+                        fields[name] = values.reshape(sample.shape, order="F")
+                        continue
+                    if vertex:
+                        fields[name] = values
+                        continue
+            raise KeyError(
+                f"Equation {expression!r} requested field {name!r}, which was not found "
+                f"under zone {self.path()!r} for container {container!r}"
+            )
+
+    if solution is None:
+        raise KeyError(f"Container {container!r} was not found under zone {self.path()!r}")
+    output = solution.pick().child_by_name(target)
+    if output is not None and output.type() != "DataArray_t":
+        raise ValueError(f"Equation output {output.path()!r} must be a DataArray_t node")
+
+    for name, values in fields.items():
+        view = values.view()
+        view.setflags(write=False)
+        fields[name] = view
+    result = eval(code, {"__builtins__": {}, "np": np, "_fields": fields})
+    result = np.array(result, order="F", copy=True)
+    if output is None:
+        new_node(target, "DataArray_t", result, parent=solution)
+    else:
+        output.set_data(result)
+
+
+# Keep the native class shared by constructors, readers, and Python callers.
+Zone.equation = _equation  # type: ignore[attr-defined]
 
 
 def _flatten_nodes(value):
