@@ -26,11 +26,36 @@ __all__ = [
 
 
 def _equation(self: Zone, expression: str, container: str = "FlowSolution") -> None:
-    """Store the result of a trusted NumPy expression in a solution field.
+    """Create or update a field in a flow-solution container.
 
-    Use ``Field = expression`` and refer to input fields as ``{Field}``.
-    NumPy is available as ``np``. Inputs come from the named flow solution,
-    with grid coordinates also available for Vertex or coordinate-sized fields.
+    The right-hand side is evaluated with NumPy available as ``np``. Each
+    ``{Field}`` refers to a direct ``DataArray_t`` child of the container.
+    References can also use arrays from ``GridCoordinates`` when the
+    container's ``GridLocation`` is ``Vertex`` or the coordinate and solution
+    fields have the same number of elements. A solution field takes precedence
+    over a coordinate with the same name.
+
+    Python and NumPy evaluation errors propagate to the caller.
+
+    Parameters
+    ----------
+    expression : str
+        A trusted assignment of the form ``OutputField = expression``. Put
+        input field names in braces and use the output field name on the
+        left-hand side. An existing output field keeps its node and receives
+        the evaluated array as its new data.
+    container : str, optional
+        Name of an existing ``FlowSolution_t`` child of the zone. Defaults to
+        ``"FlowSolution"``.
+
+    Raises
+    ------
+    KeyError
+        If the container or an input field cannot be found. Missing-field
+        errors include the equation, field name, and zone path.
+    ValueError
+        If the assignment is malformed, an input field has no data, or the
+        destination node has the wrong CGNS type.
     """
     target, separator, rhs = expression.partition("=")
     target, rhs = target.strip(), rhs.strip()

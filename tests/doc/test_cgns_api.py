@@ -245,12 +245,18 @@ def test_zone_equation():
 
     from noder import new_zone_from_dict
 
-    zone = new_zone_from_dict("Line", {
-        "x": np.array([0.0, 1.0, 2.0]),
-        "ForceX": np.array([3.0, 5.0, 7.0]),
-    })
-    zone.equation("ScaledForce = {ForceX} * {CoordinateX}")
-    np.testing.assert_array_equal(zone.field("ScaledForce"), [0.0, 5.0, 14.0])
+    zone = new_zone_from_dict(
+        "Line",
+        {
+            "x": np.array([0.0, 1.0, 2.0]),
+            "ForceX": np.array([3.0, 0.0, 5.0]),
+            "ForceY": np.array([4.0, 12.0, 12.0]),
+        },
+    )
+    zone.equation("ForceMagnitude = np.hypot({ForceX}, {ForceY})")
+    zone.equation("MomentZ = {CoordinateX} * {ForceY}")
+    np.testing.assert_array_equal(zone.field("ForceMagnitude"), [5.0, 12.0, 13.0])
+    np.testing.assert_array_equal(zone.field("MomentZ"), [0.0, 12.0, 24.0])
     # docs:end zone_equation
 
 
